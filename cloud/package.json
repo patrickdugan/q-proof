@@ -1,0 +1,40 @@
+{
+  "name": "qproof-cloud",
+  "private": true,
+  "type": "module",
+  "description": "Q-Proof receipt registry, signed ledger and explorer hosting on AWS (CDK).",
+  "scripts": {
+    "sync-verifier": "node scripts/sync-verifier.mjs",
+    "dev": "tsx scripts/dev-server.ts",
+    "build": "node scripts/build-lambda.mjs",
+    "test": "node --import tsx --test test/*.test.ts",
+    "synth": "npm run build && cdk synth --quiet",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1187.0",
+    "@aws-sdk/client-kms": "3.1187.0",
+    "@aws-sdk/lib-dynamodb": "3.1187.0",
+    "@noble/hashes": "1.8.0",
+    "@noble/post-quantum": "0.7.1",
+    "@noble/secp256k1": "3.1.0",
+    "bip32": "5.0.1",
+    "bitcoinjs-lib": "7.0.5",
+    "bitcoinjs-message": "2.2.0",
+    "buffer": "6.0.3",
+    "ecpair": "3.0.2"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "8.10.164",
+    "@types/node": "26.6.11",
+    "aws-cdk": "2.1149.0",
+    "aws-cdk-lib": "2.278.0",
+    "constructs": "10.8.1",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

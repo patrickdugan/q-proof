@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inter (SIL Open Font License 1.1), the closest open match to the iOS system font. One variable font file,
+     one entry per weight React Native asks for. -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font android:font="@font/inter_variable" android:fontStyle="normal" android:fontWeight="400" android:fontVariationSettings="'wght' 400" />
+    <font android:font="@font/inter_variable" android:fontStyle="normal" android:fontWeight="500" android:fontVariationSettings="'wght' 500" />
+    <font android:font="@font/inter_variable" android:fontStyle="normal" android:fontWeight="600" android:fontVariationSettings="'wght' 600" />
+    <font android:font="@font/inter_variable" android:fontStyle="normal" android:fontWeight="700" android:fontVariationSettings="'wght' 700" />
+    <font android:font="@font/inter_variable" android:fontStyle="normal" android:fontWeight="800" android:fontVariationSettings="'wght' 800" />
+</font-family>

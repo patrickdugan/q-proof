@@ -1,0 +1,171 @@
+
+> test
+> node --import tsx --test test/*.test.ts
+
+TAP version 13
+# {"msg":"fingerprint submitted","created":true}
+# Subtest: fixture receipts verify with the frozen fixture verifier
+ok 1 - fixture receipts verify with the frozen fixture verifier
+  ---
+  duration_ms: 96.00659
+  type: 'test'
+  ...
+# Subtest: vendored verifier matches the app source
+ok 2 - vendored verifier matches the app source
+  ---
+  duration_ms: 0.443647
+  type: 'test'
+  ...
+# Subtest: accepts only a fingerprint and stores nothing else
+ok 3 - accepts only a fingerprint and stores nothing else
+  ---
+  duration_ms: 17.682591
+  type: 'test'
+  ...
+# Subtest: refuses receipts, extra fields and malformed digests
+ok 4 - refuses receipts, extra fields and malformed digests
+  ---
+  duration_ms: 10.534035
+  type: 'test'
+  ...
+# Subtest: records fingerprints in a signed head whose inclusion proofs verify
+ok 5 - records fingerprints in a signed head whose inclusion proofs verify
+  ---
+  duration_ms: 23.120941
+  type: 'test'
+  ...
+# Subtest: anchors fingerprints and heads with OpenTimestamps and verifies the Bitcoin attestation
+ok 6 - anchors fingerprints and heads with OpenTimestamps and verifies the Bitcoin attestation
+  ---
+  duration_ms: 31.373543
+  type: 'test'
+  ...
+# Subtest: a wrong merkle root never anchors
+ok 7 - a wrong merkle root never anchors
+  ---
+  duration_ms: 12.115022
+  type: 'test'
+  ...
+# Subtest: an attestation too shallow in the chain does not count yet
+ok 8 - an attestation too shallow in the chain does not count yet
+  ---
+  duration_ms: 16.151473
+  type: 'test'
+  ...
+# Subtest: a test-network registry checks public-calendar timestamps against mainnet
+ok 9 - a test-network registry checks public-calendar timestamps against mainnet
+  ---
+  duration_ms: 14.506958
+  type: 'test'
+  ...
+# Subtest: stamping needs at least two calendars
+ok 10 - stamping needs at least two calendars
+  ---
+  duration_ms: 10.352983
+  type: 'test'
+  ...
+# Subtest: OpenTimestamps format round-trips and only allow-listed calendars are contacted
+ok 11 - OpenTimestamps format round-trips and only allow-listed calendars are contacted
+  ---
+  duration_ms: 1.09327
+  type: 'test'
+  ...
+# Subtest: merkle proofs never pair the odd node with itself
+ok 12 - merkle proofs never pair the odd node with itself
+  ---
+  duration_ms: 4.756749
+  type: 'test'
+  ...
+# Subtest: HTTP routing: only fingerprints in, sizes, methods, unknown paths and errors
+ok 13 - HTTP routing: only fingerprints in, sizes, methods, unknown paths and errors
+  ---
+  duration_ms: 11.21112
+  type: 'test'
+  ...
+# Subtest: the app and core verifiers accept heads and inclusion proofs the registry produces
+ok 14 - the app and core verifiers accept heads and inclusion proofs the registry produces
+  ---
+  duration_ms: 146.026895
+  type: 'test'
+  ...
+# Subtest: the worker recovers from a crash between writing an event or head and moving its counter
+ok 15 - the worker recovers from a crash between writing an event or head and moving its counter
+  ---
+  duration_ms: 17.483687
+  type: 'test'
+  ...
+# Subtest: H4: the worker re-checks the format and never signs a malformed intake row
+ok 16 - H4: the worker re-checks the format and never signs a malformed intake row
+  ---
+  duration_ms: 1.862034
+  type: 'test'
+  ...
+# Subtest: upgrade asks the calendar behind an allowed pool, and no other address
+ok 17 - upgrade asks the calendar behind an allowed pool, and no other address
+  ---
+  duration_ms: 0.288063
+  type: 'test'
+  ...
+# Subtest: a calendar reply is read only up to 64 KiB, streamed replies are cut off, and non-200 bodies are not read
+ok 18 - a calendar reply is read only up to 64 KiB, streamed replies are cut off, and non-200 bodies are not read
+  ---
+  duration_ms: 12.948284
+  type: 'test'
+  ...
+# Subtest: an answer that would push the proof past its limit is skipped and the proof is left as it was; smaller answers still merge
+ok 19 - an answer that would push the proof past its limit is skipped and the proof is left as it was; smaller answers still merge
+  ---
+  duration_ms: 0.612146
+  type: 'test'
+  ...
+# Subtest: an answer the core would refuse is not kept: too deep, or a refused operation
+ok 20 - an answer the core would refuse is not kept: too deep, or a refused operation
+  ---
+  duration_ms: 6.162601
+  type: 'test'
+  ...
+# Subtest: signing key is ML-DSA-65 and only the worker may sign
+ok 21 - signing key is ML-DSA-65 and only the worker may sign
+  ---
+  duration_ms: 14.568692
+  type: 'test'
+  ...
+# Subtest: table keeps data: PITR, deletion protection, retain
+ok 22 - table keeps data: PITR, deletion protection, retain
+  ---
+  duration_ms: 0.454633
+  type: 'test'
+  ...
+# Subtest: worker is a single writer on a 10 minute schedule
+ok 23 - worker is a single writer on a 10 minute schedule
+  ---
+  duration_ms: 10.116417
+  type: 'test'
+  ...
+# Subtest: site bucket is private, TLS-only, behind CloudFront with security headers and WAF
+ok 24 - site bucket is private, TLS-only, behind CloudFront with security headers and WAF
+  ---
+  duration_ms: 7.730613
+  type: 'test'
+  ...
+# Subtest: API access logs contain no IP addresses
+ok 25 - API access logs contain no IP addresses
+  ---
+  duration_ms: 0.245369
+  type: 'test'
+  ...
+# Subtest: API stage throttling uses CloudFormation key names (camelCase blocks the deploy)
+ok 26 - API stage throttling uses CloudFormation key names (camelCase blocks the deploy)
+  ---
+  duration_ms: 0.547505
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3831.897185

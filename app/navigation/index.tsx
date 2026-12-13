@@ -1,0 +1,214 @@
+import { createNativeStackNavigator, NativeStackNavigationOptions } from '@react-navigation/native-stack';
+import { usesNativeMainnetWallet } from '../blue_modules/qproof/mainnet-build';
+import React, { lazy } from 'react';
+import { Platform } from 'react-native';
+import UnlockWith from '../screen/UnlockWith';
+import KeyboardShortcuts from '../screen/settings/KeyboardShortcuts';
+import { withLazySuspense } from './LazyLoadingIndicator';
+import { DetailViewStackParamList } from './DetailViewStackParamList';
+import { useStorage } from '../hooks/context/useStorage';
+import loc from '../loc';
+import navigationStyle, { CloseButtonPosition, withRouteParamHeaderOptions } from '../components/navigationStyle';
+import { useTheme } from '../components/themes';
+import WalletXpub from '../screen/wallets/xpub';
+import WalletExport from '../screen/wallets/WalletExport';
+import ViewEditMultisigCosignerViewSheet from '../screen/wallets/ViewEditMultisigCosignerViewSheet';
+import ViewEditMultisigProvideMnemonicsSheet from '../screen/wallets/ViewEditMultisigProvideMnemonicsSheet';
+import ViewEditMultisigShareCosignerSheet from '../screen/wallets/ViewEditMultisigShareCosignerSheet';
+import ClipboardDetected from '../screen/ClipboardDetected';
+import { navigationGuardRouter } from './navigationGuard';
+
+// Lazy load all components except UnlockWith
+const DrawerRoot = lazy(() => import('./DrawerRoot'));
+const AddWalletStack = lazy(() => import('./AddWalletStack'));
+const SendDetailsStack = lazy(() => import('./SendDetailsStack'));
+const LNDCreateInvoiceRoot = lazy(() => import('./LNDCreateInvoiceStack'));
+const ScanLNDInvoiceRoot = lazy(() => import('./ScanLNDInvoiceStack'));
+const AztecoRedeemStackRoot = lazy(() => import('./AztecoRedeemStack'));
+const ExportMultisigCoordinationSetupStack = lazy(() => import('./ExportMultisigCoordinationSetupStack'));
+const SignVerifyStackRoot = lazy(() => import('./SignVerifyStack'));
+const ScanQRCode = lazy(() => import('../screen/send/ScanQRCode'));
+const ViewEditMultisigCosigners = lazy(() => import('../screen/wallets/ViewEditMultisigCosigners'));
+
+// The Q-Proof app is dark only: white status bar icons everywhere, modals included.
+const qproofStatusBar: NativeStackNavigationOptions = usesNativeMainnetWallet ? { statusBarStyle: 'light' } : {};
+export const NavigationDefaultOptions: NativeStackNavigationOptions = {
+  headerShown: false,
+  presentation: 'modal',
+  headerShadowVisible: false,
+  ...qproofStatusBar,
+};
+export const NavigationFormModalOptions: NativeStackNavigationOptions = {
+  headerShown: false,
+  presentation: 'formSheet',
+  sheetAllowedDetents: 'fitToContents',
+  sheetGrabberVisible: true,
+  ...qproofStatusBar,
+};
+
+export const NavigationFormNoSwipeDefaultOptions: NativeStackNavigationOptions = {
+  headerShown: false,
+  presentation: 'modal',
+  headerShadowVisible: false,
+  fullScreenGestureEnabled: false,
+  ...qproofStatusBar,
+};
+export const StatusBarLightOptions: NativeStackNavigationOptions = { statusBarStyle: 'light' };
+
+const DetailViewStack = createNativeStackNavigator<DetailViewStackParamList>();
+
+const LazyDrawerRoot = withLazySuspense(DrawerRoot);
+const LazyAddWalletStack = withLazySuspense(AddWalletStack);
+const LazySendDetailsStack = withLazySuspense(SendDetailsStack);
+const LazyLNDCreateInvoiceRoot = withLazySuspense(LNDCreateInvoiceRoot);
+const LazyScanLNDInvoiceRoot = withLazySuspense(ScanLNDInvoiceRoot);
+const LazyAztecoRedeemStackRoot = withLazySuspense(AztecoRedeemStackRoot);
+const LazyExportMultisigCoordinationSetupStack = withLazySuspense(ExportMultisigCoordinationSetupStack);
+const LazyViewEditMultisigCosigners = withLazySuspense(ViewEditMultisigCosigners);
+const LazySignVerifyStackRoot = withLazySuspense(SignVerifyStackRoot);
+const LazyScanQRCodeComponent = withLazySuspense(ScanQRCode);
+const multisigSheetAllowedDetents = Platform.OS === 'ios' ? 'fitToContents' : [0.9];
+
+const MainRoot = () => {
+  const { walletsInitialized } = useStorage();
+  const theme = useTheme();
+
+  return (
+    <DetailViewStack.Navigator UNSTABLE_router={navigationGuardRouter} screenOptions={{ headerShown: false, autoHideHomeIndicator: usesNativeMainnetWallet }}>
+      {!walletsInitialized ? (
+        <DetailViewStack.Screen name="UnlockWithScreen" component={UnlockWith} />
+      ) : (
+        <>
+          <DetailViewStack.Screen name="DrawerRoot" component={LazyDrawerRoot} />
+
+          <DetailViewStack.Screen
+            name="KeyboardShortcuts"
+            component={KeyboardShortcuts}
+            options={navigationStyle({
+              title: 'Keyboard Shortcuts',
+              presentation: 'modal',
+              headerShown: true,
+              headerBackVisible: false,
+              closeButtonPosition: CloseButtonPosition.Right,
+            })(theme)}
+          />
+
+          {/* Modal stacks */}
+          <DetailViewStack.Screen name="AddWalletRoot" component={LazyAddWalletStack} options={usesNativeMainnetWallet ? { ...NavigationDefaultOptions, presentation: 'fullScreenModal' } : NavigationDefaultOptions} />
+          <DetailViewStack.Screen name="SendDetailsRoot" component={LazySendDetailsStack} options={usesNativeMainnetWallet ? { ...NavigationFormNoSwipeDefaultOptions, presentation: 'fullScreenModal' } : NavigationFormNoSwipeDefaultOptions} />
+          <DetailViewStack.Screen name="LNDCreateInvoiceRoot" component={LazyLNDCreateInvoiceRoot} options={NavigationDefaultOptions} />
+          <DetailViewStack.Screen name="ScanLNDInvoiceRoot" component={LazyScanLNDInvoiceRoot} options={NavigationDefaultOptions} />
+          <DetailViewStack.Screen name="AztecoRedeemRoot" component={LazyAztecoRedeemStackRoot} options={NavigationDefaultOptions} />
+
+          <DetailViewStack.Screen
+            name="WalletExport"
+            component={WalletExport}
+            options={navigationStyle({
+              headerBackVisible: false,
+              title: loc.wallets.export_title,
+              presentation: 'modal',
+              headerShown: true,
+              closeButtonPosition: CloseButtonPosition.Right,
+            })(theme)}
+          />
+          <DetailViewStack.Screen
+            name="ExportMultisigCoordinationSetupRoot"
+            component={LazyExportMultisigCoordinationSetupStack}
+            options={NavigationDefaultOptions}
+          />
+          <DetailViewStack.Screen
+            name="ViewEditMultisigCosigners"
+            component={LazyViewEditMultisigCosigners}
+            options={navigationStyle(
+              {
+                title: loc.multisig.view_edit_cosigners,
+                presentation: 'modal',
+                headerShown: true,
+                gestureEnabled: false,
+                closeButtonPosition: CloseButtonPosition.Right,
+              },
+              withRouteParamHeaderOptions({ headerRight: true }),
+            )(theme)}
+          />
+          <DetailViewStack.Screen
+            name="ViewEditMultisigCosignerViewSheet"
+            component={ViewEditMultisigCosignerViewSheet}
+            options={navigationStyle({
+              presentation: 'formSheet',
+              sheetAllowedDetents: multisigSheetAllowedDetents,
+              sheetGrabberVisible: true,
+              closeButtonPosition: CloseButtonPosition.Right,
+              headerShown: true,
+              headerTitle: '',
+            })(theme)}
+          />
+          <DetailViewStack.Screen
+            name="ViewEditMultisigProvideMnemonicsSheet"
+            component={ViewEditMultisigProvideMnemonicsSheet}
+            options={navigationStyle({
+              presentation: 'formSheet',
+              sheetAllowedDetents: multisigSheetAllowedDetents,
+              sheetGrabberVisible: true,
+              closeButtonPosition: CloseButtonPosition.Right,
+              headerShown: true,
+              headerTitle: '',
+            })(theme)}
+          />
+          <DetailViewStack.Screen
+            name="ViewEditMultisigShareCosignerSheet"
+            component={ViewEditMultisigShareCosignerSheet}
+            options={navigationStyle({
+              presentation: 'formSheet',
+              sheetAllowedDetents: multisigSheetAllowedDetents,
+              sheetGrabberVisible: true,
+              closeButtonPosition: CloseButtonPosition.Right,
+              headerShown: true,
+              headerTitle: '',
+            })(theme)}
+          />
+          <DetailViewStack.Screen
+            name="WalletXpub"
+            component={WalletXpub}
+            options={navigationStyle({
+              title: loc.wallets.xpub_title,
+              presentation: 'modal',
+              headerShown: true,
+              closeButtonPosition: CloseButtonPosition.Right,
+            })(theme)}
+          />
+          <DetailViewStack.Screen
+            name="SignVerifyRoot"
+            component={LazySignVerifyStackRoot}
+            options={{ ...NavigationDefaultOptions, ...StatusBarLightOptions }}
+          />
+
+          <DetailViewStack.Screen
+            name="ClipboardDetected"
+            component={ClipboardDetected}
+            options={navigationStyle({
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.45],
+              sheetGrabberVisible: true,
+              closeButtonPosition: CloseButtonPosition.Right,
+              title: loc.wallets.detect_on_clipboard,
+              headerShown: Platform.OS === 'ios',
+            })(theme)}
+          />
+          <DetailViewStack.Screen
+            name="ScanQRCode"
+            component={LazyScanQRCodeComponent}
+            options={{
+              headerShown: false,
+              statusBarHidden: true,
+              orientation: 'portrait',
+              presentation: 'fullScreenModal',
+            }}
+          />
+        </>
+      )}
+    </DetailViewStack.Navigator>
+  );
+};
+
+export default MainRoot;
+export { DetailViewStack };

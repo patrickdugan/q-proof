@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+      <key>method</key>
+      <string>app-store</string>
+      <key>signingStyle</key>
+      <string>manual</string>
+      <key>teamID</key>
+      <string></string>
+      <key>uploadSymbols</key>
+      <true/>
+      <key>compileBitcode</key>
+      <false/>
+      <key>thinning</key>
+      <string>none</string>
+      <key>destination</key>
+      <string>export</string>
+      <key>provisioningProfiles</key>
+      <dict>
+          <key>io.bluewallet.bluewallet</key>
+          <string>match AppStore io.bluewallet.bluewallet</string>
+          <key>io.bluewallet.bluewallet.Stickers</key>
+          <string>match AppStore io.bluewallet.bluewallet.Stickers</string>
+          <key>io.bluewallet.bluewallet.MarketWidget</key>
+          <string>match AppStore io.bluewallet.bluewallet.MarketWidget</string>
+          <key>io.bluewallet.bluewallet.QuickLookPreview</key>
+          <string>match AppStore io.bluewallet.bluewallet.QuickLookPreview</string>
+          <key>io.bluewallet.bluewallet.QuickLookThumbnail</key>
+          <string>match AppStore io.bluewallet.bluewallet.QuickLookThumbnail</string>
+      </dict>
+  </dict>
+</plist>

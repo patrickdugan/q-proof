@@ -1,0 +1,5 @@
+engine/node_modules/
+build/
+DerivedData/
+# Per-user Xcode state: file names hold the Mac user name
+xcuserdata/

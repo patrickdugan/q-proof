@@ -1,0 +1,10 @@
+{
+  "name": "qproof-explorer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js && node --import ../core/node_modules/tsx/dist/loader.mjs --test test/*.test.ts",
+    "start": "python3 -m http.server 4181 --bind 127.0.0.1 --directory dist",
+    "build": "node scripts/build-verifier.mjs"
+  }
+}

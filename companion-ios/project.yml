@@ -1,0 +1,41 @@
+# Xcode project for the Q-Proof iPhone app. Your team and bundle ID go in Local.xcconfig (see Signing.xcconfig).
+# After editing this file, run `xcodegen` (brew install xcodegen) to regenerate QProof.xcodeproj.
+name: QProof
+options:
+  bundleIdPrefix: app.qproof
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_PREVIEWS: YES
+targets:
+  QProof:
+    type: application
+    platform: iOS
+    configFiles:
+      Debug: Signing.xcconfig
+      Release: Signing.xcconfig
+    sources:
+      - path: QProof
+        excludes: ["Resources/qproof-engine.js"]
+      - path: QProof/Resources/qproof-engine.js
+        buildPhase: resources
+    info:
+      path: QProof/Info.plist
+      properties:
+        CFBundleDisplayName: Q-Proof
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSFaceIDUsageDescription: Q-Proof asks for Face ID before it shows your key words.
+        LSSupportsOpeningDocumentsInPlace: false
+        UIFileSharingEnabled: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(QPROOF_BUNDLE_ID)
+        INFOPLIST_KEY_CFBundleDisplayName: Q-Proof
+        GENERATE_INFOPLIST_FILE: NO

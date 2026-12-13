@@ -1,0 +1,25 @@
+{
+  "name": "qproof-core",
+  "private": true,
+  "type": "module",
+  "description": "Q-Proof core verifier: receipts (Type B), custody links (Type C), timestamp anchors, root standing and registry checks. Shared by the apps, the server and the explorer.",
+  "scripts": {
+    "test": "node --import tsx --test test/*.test.ts",
+    "sim": "node --import tsx sim/attack.ts",
+    "model": "python3 sim/model.py",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@noble/hashes": "1.8.0",
+    "@noble/post-quantum": "0.7.1",
+    "@noble/secp256k1": "3.1.0",
+    "bitcoinjs-lib": "7.0.5",
+    "buffer": "6.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

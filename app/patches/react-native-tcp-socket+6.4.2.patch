@@ -1,0 +1,75 @@
+diff --git a/node_modules/react-native-tcp-socket/android/src/main/java/com/asterinet/react/tcpsocket/TcpSocketClient.java b/node_modules/react-native-tcp-socket/android/src/main/java/com/asterinet/react/tcpsocket/TcpSocketClient.java
+--- a/node_modules/react-native-tcp-socket/android/src/main/java/com/asterinet/react/tcpsocket/TcpSocketClient.java
++++ b/node_modules/react-native-tcp-socket/android/src/main/java/com/asterinet/react/tcpsocket/TcpSocketClient.java
+@@ -16,6 +16,7 @@
+ import java.util.concurrent.ExecutorService;
+ import java.util.concurrent.Executors;
+ 
++import javax.net.ssl.SSLParameters;
+ import javax.net.ssl.SSLSocket;
+ import javax.net.ssl.SSLSocketFactory;
+ 
+@@ -41,7 +42,8 @@
+ 
+     public void connect(Context context, String address, final Integer port, ReadableMap options, Network network, ReadableMap tlsOptions) throws IOException, GeneralSecurityException {
+         if (socket != null) throw new IOException("Already connected");
+-        if (tlsOptions != null) {
++        final String serverName = getVerifiedServerName(tlsOptions);
++        if (tlsOptions != null && serverName == null) {
+             SSLSocketFactory ssf = getSSLSocketFactory(context, tlsOptions);
+             socket = ssf.createSocket();
+             ((SSLSocket) socket).setUseClientMode(true);
+@@ -67,17 +69,52 @@
+         socket.bind(new InetSocketAddress(localInetAddress, localPort));
+         final int connectTimeout = options.hasKey("connectTimeout") ? options.getInt("connectTimeout") : 0; 
+         socket.connect(new InetSocketAddress(remoteInetAddress, port), connectTimeout);
+-        if (socket instanceof SSLSocket) ((SSLSocket) socket).startHandshake();
++        if (serverName != null) {
++            socket = wrapVerifiedSocket(context, tlsOptions, serverName);
++        } else if (socket instanceof SSLSocket) {
++            ((SSLSocket) socket).startHandshake();
++        }
+         startListening();
+     }
+ 
+     public void startTLS(Context context, ReadableMap tlsOptions) throws IOException, GeneralSecurityException {
+         if (socket instanceof SSLSocket) return;
++        String serverName = getVerifiedServerName(tlsOptions);
++        if (serverName != null) {
++            socket = wrapVerifiedSocket(context, tlsOptions, serverName);
++            return;
++        }
+         SSLSocketFactory ssf = getSSLSocketFactory(context, tlsOptions);
+         SSLSocket sslSocket = (SSLSocket) ssf.createSocket(socket, socket.getInetAddress().getHostAddress(), socket.getPort(), true);
+         sslSocket.setUseClientMode(true);
+         sslSocket.startHandshake();
+         socket = sslSocket;
++    }
++
++    private String getVerifiedServerName(ReadableMap tlsOptions) {
++        return tlsOptions != null && tlsOptions.hasKey("servername") && tlsOptions.hasKey("rejectUnauthorized")
++                && tlsOptions.getBoolean("rejectUnauthorized") ? tlsOptions.getString("servername") : null;
++    }
++
++    private SSLSocket wrapVerifiedSocket(Context context, ReadableMap options, String serverName)
++            throws IOException, GeneralSecurityException {
++        SSLSocketFactory factory = getSSLSocketFactory(context, options);
++        SSLSocket secureSocket = (SSLSocket) factory.createSocket(socket, serverName, socket.getPort(), true);
++        secureSocket.setUseClientMode(true);
++        SSLParameters parameters = secureSocket.getSSLParameters();
++        parameters.setEndpointIdentificationAlgorithm("HTTPS");
++        secureSocket.setSSLParameters(parameters);
++        try {
++            secureSocket.startHandshake();
++            return secureSocket;
++        } catch (IOException error) {
++            try {
++                secureSocket.close();
++            } catch (IOException closingError) {
++                error.addSuppressed(closingError);
++            }
++            throw error;
++        }
+     }
+ 
+     private boolean containsKey(ReadableArray array, String key) {

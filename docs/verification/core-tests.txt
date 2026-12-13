@@ -1,0 +1,326 @@
+
+> test
+> node --import tsx --test test/*.test.ts
+
+TAP version 13
+# Subtest: INV 1: canonical JSON is fixed-form and refuses ambiguity
+ok 1 - INV 1: canonical JSON is fixed-form and refuses ambiguity
+  ---
+  duration_ms: 1.491584
+  type: 'test'
+  ...
+# Subtest: INV 5: a receipt verifies, and every tampering breaks it
+ok 2 - INV 5: a receipt verifies, and every tampering breaks it
+  ---
+  duration_ms: 149.676744
+  type: 'test'
+  ...
+# Subtest: INV 4: network separation, both ways
+ok 3 - INV 4: network separation, both ways
+  ---
+  duration_ms: 42.62337
+  type: 'test'
+  ...
+# Subtest: INV 6, INV 9: an anchor height is derived from the proof and headers, never copied
+ok 4 - INV 6, INV 9: an anchor height is derived from the proof and headers, never copied
+  ---
+  duration_ms: 14.675782
+  type: 'test'
+  ...
+# Subtest: INV 7: SHA-1 and other weak or unusual operations are refused
+ok 5 - INV 7: SHA-1 and other weak or unusual operations are refused
+  ---
+  duration_ms: 10.270906
+  type: 'test'
+  ...
+# Subtest: THM 1: an attacker receipt made after the honest anchor never gets standing
+ok 6 - THM 1: an attacker receipt made after the honest anchor never gets standing
+  ---
+  duration_ms: 134.873267
+  type: 'test'
+  ...
+# Subtest: S2, S3: unanchored and same-block receipts
+ok 7 - S2, S3: unanchored and same-block receipts
+  ---
+  duration_ms: 111.725671
+  type: 'test'
+  ...
+# Subtest: THM 3: an honest chain has standing; its numbers are the verified ones
+ok 8 - THM 3: an honest chain has standing; its numbers are the verified ones
+  ---
+  duration_ms: 153.62274
+  type: 'test'
+  ...
+# Subtest: C1 reproduced and closed: an attacker chain re-rooted after Q-Day is "signed", never "standing"
+ok 9 - C1 reproduced and closed: an attacker chain re-rooted after Q-Day is "signed", never "standing"
+  ---
+  duration_ms: 79.572566
+  type: 'test'
+  ...
+# Subtest: H6: custody does not pass through an unconfirmed (or replaced) transaction
+ok 10 - H6: custody does not pass through an unconfirmed (or replaced) transaction
+  ---
+  duration_ms: 60.517614
+  type: 'test'
+  ...
+# Subtest: INV 15: a proof never vouches for another transaction or recipient
+ok 11 - INV 15: a proof never vouches for another transaction or recipient
+  ---
+  duration_ms: 54.205999
+  type: 'test'
+  ...
+# Subtest: INV 13: a link that inflates any amount is invalid
+ok 12 - INV 13: a link that inflates any amount is invalid
+  ---
+  duration_ms: 29.845336
+  type: 'test'
+  ...
+# Subtest: INV 14: fan-in with one root lacking standing gives "partial", standing ≤ claimed
+ok 13 - INV 14: fan-in with one root lacking standing gives "partial", standing ≤ claimed
+  ---
+  duration_ms: 85.959567
+  type: 'test'
+  ...
+# Subtest: allocate is monotone in its total (the lemma behind INV 14)
+ok 14 - allocate is monotone in its total (the lemma behind INV 14)
+  ---
+  duration_ms: 4.065717
+  type: 'test'
+  ...
+# Subtest: bundles never declare completeness
+ok 15 - bundles never declare completeness
+  ---
+  duration_ms: 85.287263
+  type: 'test'
+  ...
+# Subtest: INV 8: compact difficulty encoding and Bitcoin retarget
+ok 16 - INV 8: compact difficulty encoding and Bitcoin retarget
+  ---
+  duration_ms: 0.378289
+  type: 'test'
+  ...
+# Subtest: INV 8: a header chain from the genesis checkpoint accepts block 1 and refuses forgeries
+ok 17 - INV 8: a header chain from the genesis checkpoint accepts block 1 and refuses forgeries
+  ---
+  duration_ms: 1.950892
+  type: 'test'
+  ...
+# Subtest: compatibility: receipts made by the shipped apps (v2 format) verify unchanged
+ok 18 - compatibility: receipts made by the shipped apps (v2 format) verify unchanged
+  ---
+  duration_ms: 284.293656
+  type: 'test'
+  ...
+# Subtest: 3.1 fixed: flooding an output with receipts can deny standing, never grant it
+ok 19 - 3.1 fixed: flooding an output with receipts can deny standing, never grant it
+  ---
+  duration_ms: 7531.288341
+  type: 'test'
+  ...
+# Subtest: 3.2 fixed: a competitor this verifier cannot check is unknown evidence, never absence
+ok 20 - 3.2 fixed: a competitor this verifier cannot check is unknown evidence, never absence
+  ---
+  duration_ms: 72.188989
+  type: 'test'
+  ...
+# Subtest: 3.3, 3.4 fixed: mainnet refuses trusted headers; no policy lets unconfirmed spends pass
+ok 21 - 3.3, 3.4 fixed: mainnet refuses trusted headers; no policy lets unconfirmed spends pass
+  ---
+  duration_ms: 23.382565
+  type: 'test'
+  ...
+# Subtest: 3.5 fixed: work is bounded by one budget
+ok 22 - 3.5 fixed: work is bounded by one budget
+  ---
+  duration_ms: 38.864955
+  type: 'test'
+  ...
+# Subtest: 3.6 fixed: two signed transfers of the same coins in one transaction invalidate each other (INV 22)
+ok 23 - 3.6 fixed: two signed transfers of the same coins in one transaction invalidate each other (INV 22)
+  ---
+  duration_ms: 46.201371
+  type: 'test'
+  ...
+# Subtest: 3.7 fixed: with a cutoff, the output itself must be confirmed by the cutoff
+ok 24 - 3.7 fixed: with a cutoff, the output itself must be confirmed by the cutoff
+  ---
+  duration_ms: 41.144799
+  type: 'test'
+  ...
+# Subtest: INV 5 (v4): a wallet-signed message receipt verifies, and every tampering breaks it
+ok 25 - INV 5 (v4): a wallet-signed message receipt verifies, and every tampering breaks it
+  ---
+  duration_ms: 136.172591
+  type: 'test'
+  ...
+# Subtest: option A: standing needs a cutoff; policyAsOf uses the declared Q-Day or the validated tip
+ok 26 - option A: standing needs a cutoff; policyAsOf uses the declared Q-Day or the validated tip
+  ---
+  duration_ms: 42.342992
+  type: 'test'
+  ...
+# Subtest: a damaged copy of a timestamp never hides the good copy (rootStanding dedupe)
+ok 27 - a damaged copy of a timestamp never hides the good copy (rootStanding dedupe)
+  ---
+  duration_ms: 68.343303
+  type: 'test'
+  ...
+# Subtest: a link signed by an unrelated key cannot veto an honest link; the same sender still can (INV 22)
+ok 28 - a link signed by an unrelated key cannot veto an honest link; the same sender still can (INV 22)
+  ---
+  duration_ms: 61.244157
+  type: 'test'
+  ...
+# Subtest: INV 23, a payee counts a grant only for an output that pays a script it controls
+ok 29 - INV 23, a payee counts a grant only for an output that pays a script it controls
+  ---
+  duration_ms: 81.718508
+  type: 'test'
+  ...
+# Subtest: canonical JSON refuses sparse arrays (INV 1)
+ok 30 - canonical JSON refuses sparse arrays (INV 1)
+  ---
+  duration_ms: 0.350693
+  type: 'test'
+  ...
+# Subtest: the mainnet proof-of-work limit is the consensus powLimit
+ok 31 - the mainnet proof-of-work limit is the consensus powLimit
+  ---
+  duration_ms: 0.083909
+  type: 'test'
+  ...
+# Subtest: reorg handling keeps the heavier chain (switchToHeavier)
+ok 32 - reorg handling keeps the heavier chain (switchToHeavier)
+  ---
+  duration_ms: 0.975179
+  type: 'test'
+  ...
+# Subtest: two-hash fingerprints: SHA-256 and SHA3-256 side by side, salted, never mixed
+ok 33 - two-hash fingerprints: SHA-256 and SHA3-256 side by side, salted, never mixed
+  ---
+  duration_ms: 1.06863
+  type: 'test'
+  ...
+# Subtest: INV 5 (v5): the two-hash signed line binds the whole claim, salt included
+ok 34 - INV 5 (v5): the two-hash signed line binds the whole claim, salt included
+  ---
+  duration_ms: 46.516111
+  type: 'test'
+  ...
+# Subtest: v5 and custody v3: a two-hash chain anchors, links and keeps standing
+ok 35 - v5 and custody v3: a two-hash chain anchors, links and keeps standing
+  ---
+  duration_ms: 86.135371
+  type: 'test'
+  ...
+# Subtest: an earlier rival receipt inside the bundle defeats standing, in either order
+ok 36 - an earlier rival receipt inside the bundle defeats standing, in either order
+  ---
+  duration_ms: 133.182072
+  type: 'test'
+  ...
+# Subtest: a conflicting link by the same sender inside the bundle is seen (INV 22)
+ok 37 - a conflicting link by the same sender inside the bundle is seen (INV 22)
+  ---
+  duration_ms: 36.027645
+  type: 'test'
+  ...
+# Subtest: an oversize bundle is refused whole, never checked as a prefix
+ok 38 - an oversize bundle is refused whole, never checked as a prefix
+  ---
+  duration_ms: 25.64074
+  type: 'test'
+  ...
+# Subtest: unsigned extra anchor metadata does not drop a valid timestamp
+ok 39 - unsigned extra anchor metadata does not drop a valid timestamp
+  ---
+  duration_ms: 39.009877
+  type: 'test'
+  ...
+# Subtest: test networks: a timestamp dated on the main chain meets the main-chain cutoff
+ok 40 - test networks: a timestamp dated on the main chain meets the main-chain cutoff
+  ---
+  duration_ms: 70.87419
+  type: 'test'
+  ...
+# Subtest: test networks: a declared Q-Day is the timestamps' main-chain cutoff
+ok 41 - test networks: a declared Q-Day is the timestamps' main-chain cutoff
+  ---
+  duration_ms: 1.70369
+  type: 'test'
+  ...
+# Subtest: INV 5 (mainnet, p2pkh): Sign Message receipts verify with the right headers only
+ok 42 - INV 5 (mainnet, p2pkh): Sign Message receipts verify with the right headers only
+  ---
+  duration_ms: 204.704088
+  type: 'test'
+  ...
+# Subtest: INV 5 (mainnet, p2pkh-uncompressed): Sign Message receipts verify with the right headers only
+ok 43 - INV 5 (mainnet, p2pkh-uncompressed): Sign Message receipts verify with the right headers only
+  ---
+  duration_ms: 72.413678
+  type: 'test'
+  ...
+# Subtest: INV 5 (mainnet, p2sh-p2wpkh): Sign Message receipts verify with the right headers only
+ok 44 - INV 5 (mainnet, p2sh-p2wpkh): Sign Message receipts verify with the right headers only
+  ---
+  duration_ms: 85.790617
+  type: 'test'
+  ...
+# Subtest: INV 5 (signet, p2pkh): Sign Message receipts verify with the right headers only
+ok 45 - INV 5 (signet, p2pkh): Sign Message receipts verify with the right headers only
+  ---
+  duration_ms: 96.056663
+  type: 'test'
+  ...
+# Subtest: INV 5 (signet, p2pkh-uncompressed): Sign Message receipts verify with the right headers only
+ok 46 - INV 5 (signet, p2pkh-uncompressed): Sign Message receipts verify with the right headers only
+  ---
+  duration_ms: 101.777836
+  type: 'test'
+  ...
+# Subtest: INV 5 (signet, p2sh-p2wpkh): Sign Message receipts verify with the right headers only
+ok 47 - INV 5 (signet, p2sh-p2wpkh): Sign Message receipts verify with the right headers only
+  ---
+  duration_ms: 98.400007
+  type: 'test'
+  ...
+# Subtest: INV 5: p2sh-multisig outputs are refused, even with the owner's own key
+ok 48 - INV 5: p2sh-multisig outputs are refused, even with the owner's own key
+  ---
+  duration_ms: 135.020977
+  type: 'test'
+  ...
+# Subtest: INV 5: p2tr outputs are refused, even with the owner's own key
+ok 49 - INV 5: p2tr outputs are refused, even with the owner's own key
+  ---
+  duration_ms: 161.43799
+  type: 'test'
+  ...
+# Subtest: A P2PKH coin gains standing and passes its custody on, like a P2WPKH coin
+ok 50 - A P2PKH coin gains standing and passes its custody on, like a P2WPKH coin
+  ---
+  duration_ms: 84.244288
+  type: 'test'
+  ...
+# Subtest: new shadow keys are SLH-DSA-SHA2-128f, 50-byte DER, with the FIPS 205 OID
+ok 51 - new shadow keys are SLH-DSA-SHA2-128f, 50-byte DER, with the FIPS 205 OID
+  ---
+  duration_ms: 61.664189
+  type: 'test'
+  ...
+# Subtest: SLH-DSA signatures are deterministic, verify, and keep contexts and keys apart (INV 3)
+ok 52 - SLH-DSA signatures are deterministic, verify, and keep contexts and keys apart (INV 3)
+  ---
+  duration_ms: 246.212249
+  type: 'test'
+  ...
+1..52
+# tests 52
+# suites 0
+# pass 52
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12085.39691

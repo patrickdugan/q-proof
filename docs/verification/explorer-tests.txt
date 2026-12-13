@@ -1,0 +1,90 @@
+
+> test
+> node --test test/*.test.js && node --import ../core/node_modules/tsx/dist/loader.mjs --test test/*.test.ts
+
+TAP version 13
+# Subtest: validates lookup formats and normalizes uppercase SegWit addresses and hashes
+ok 1 - validates lookup formats and normalizes uppercase SegWit addresses and hashes
+  ---
+  duration_ms: 1.614998
+  type: 'test'
+  ...
+# Subtest: handles a transaction deep link, checks its ID, and tolerates optional API failures
+ok 2 - handles a transaction deep link, checks its ID, and tolerates optional API failures
+  ---
+  duration_ms: 21.274926
+  type: 'test'
+  ...
+# Subtest: a bare block hash is resolved after a transaction miss
+ok 3 - a bare block hash is resolved after a transaction miss
+  ---
+  duration_ms: 0.877718
+  type: 'test'
+  ...
+# Subtest: registry client builds same-origin paths and rejects non-JSON answers
+ok 4 - registry client builds same-origin paths and rejects non-JSON answers
+  ---
+  duration_ms: 1.837223
+  type: 'test'
+  ...
+# Subtest: explorer pins the same registry key as the apps
+ok 5 - explorer pins the same registry key as the apps
+  ---
+  duration_ms: 1.507201
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129.256479
+TAP version 13
+# Subtest: EXP 2: the pinned checkpoint header rebuilds from block JSON and hashes to the pinned block
+ok 1 - EXP 2: the pinned checkpoint header rebuilds from block JSON and hashes to the pinned block
+  ---
+  duration_ms: 0.974085
+  type: 'test'
+  ...
+# Subtest: EXP 1: v4 and v2 receipts verify through the core; every change fails with its reason
+ok 2 - EXP 1: v4 and v2 receipts verify through the core; every change fails with its reason
+  ---
+  duration_ms: 82.810884
+  type: 'test'
+  ...
+# Subtest: EXP 1 (v5): a two-hash receipt verifies; the ledger is asked for its stamp digest
+ok 3 - EXP 1 (v5): a two-hash receipt verifies; the ledger is asked for its stamp digest
+  ---
+  duration_ms: 51.367113
+  type: 'test'
+  ...
+# Subtest: EXP 2 and 3: a lying Esplora makes a timestamp "unchecked", never confirmed
+ok 4 - EXP 2 and 3: a lying Esplora makes a timestamp "unchecked", never confirmed
+  ---
+  duration_ms: 15.166958
+  type: 'test'
+  ...
+# Subtest: custody proof for another transaction is refused; garbage fails closed
+ok 5 - custody proof for another transaction is refused; garbage fails closed
+  ---
+  duration_ms: 0.253542
+  type: 'test'
+  ...
+# Subtest: ledger head: a garbage key or signature never verifies
+ok 6 - ledger head: a garbage key or signature never verifies
+  ---
+  duration_ms: 0.16953
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 440.972408

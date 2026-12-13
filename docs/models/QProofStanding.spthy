@@ -1,0 +1,134 @@
+theory QProofStanding
+begin
+
+/*
+  Q-Proof's standing rule, as a Tamarin model.
+
+  An owner holds a coin (an outpoint o) with a Bitcoin key bk, and makes a commitment:
+  a Bitcoin signature over a line naming a shadow public key. Anyone can timestamp anything.
+  A receiver settles on a Q-Day; after it, an attacker can recover every Bitcoin private key.
+  A receiver accepts a spend only with a commitment signed by the coin's Bitcoin key, timestamped
+  before its Q-Day, and a spend signature from the shadow key that commitment names, or from a key
+  that shadow key handed the coin to.
+
+  The attacker controls the network, can timestamp anything at any time, recovers Bitcoin keys after
+  Q-Day, and may also be given any shadow key (modelled as a leak).
+*/
+
+builtins: signing
+
+/* A coin, its Bitcoin key and its owner's shadow key. The Bitcoin public key is public. */
+rule Coin:
+    [ Fr(~o), Fr(~bk), Fr(~sk) ]
+  --[ Coin(~o) ]->
+    [ !BitKey(~o, ~bk), !BitPub(~o, pk(~bk)), !Shadow(~o, ~sk), Out(<~o, pk(~bk), pk(~sk)>) ]
+
+/* The owner commits: the Bitcoin key signs a line naming the shadow public key. */
+rule Commit:
+    [ !BitKey(o, bk), !Shadow(o, sk) ]
+  --[ Commit(o, pk(sk)) ]->
+    [ Out(sign(<'commit', o, pk(sk)>, bk)) ]
+
+/* Anyone, the attacker included, can timestamp any value at any time. */
+rule Timestamp:
+    [ In(x) ]
+  --[ Stamp(x) ]->
+    [ !Stamped(x) ]
+
+/* The receiver's Q-Day: from then on, Bitcoin private keys fall. */
+rule QDay:
+    [ ]
+  --[ QDay() ]->
+    [ !AfterQDay() ]
+
+rule QuantumBreak:
+    [ !BitKey(o, bk), !AfterQDay() ]
+  --[ BitKeyFalls(o) ]->
+    [ Out(bk) ]
+
+/* A shadow key can be stolen (a lost phone, a stolen backup). */
+rule ShadowLeak:
+    [ !Shadow(o, sk) ]
+  --[ ShadowLeaks(o, pk(sk)) ]->
+    [ Out(sk) ]
+
+/* The owner spends with the shadow key. */
+rule OwnerSpend:
+    [ !Shadow(o, sk), Fr(~m) ]
+  --[ Signed(o, ~m, pk(sk)) ]->
+    [ Out(<~m, sign(<'spend', o, ~m>, sk)>) ]
+
+/* A recipient's own shadow key, and the owner handing the coin to it. */
+rule Recipient:
+    [ !Shadow(o, sk), Fr(~rk) ]
+  --[ Recipient(o, pk(~rk)) ]->
+    [ !RShadow(o, ~rk), Out(pk(~rk)) ]
+
+rule Handover:
+    [ !Shadow(o, sk), !RShadow(o, rk) ]
+  --[ Handover(o, pk(rk)) ]->
+    [ Out(sign(<'link', o, pk(rk)>, sk)) ]
+
+rule RecipientSpend:
+    [ !RShadow(o, rk), Fr(~m) ]
+  --[ Signed(o, ~m, pk(rk)) ]->
+    [ Out(<~m, sign(<'spend', o, ~m>, rk)>) ]
+
+rule RecipientLeak:
+    [ !RShadow(o, rk) ]
+  --[ ShadowLeaks(o, pk(rk)) ]->
+    [ Out(rk) ]
+
+/* A receiver accepts a spend signed by the committed shadow key. */
+rule AcceptDirect:
+    [ !BitPub(o, pkb), !Stamped(c), In(<o, spk, c, m, s>) ]
+  --[ Accept(o, m, spk), Eq(verify(c, <'commit', o, spk>, pkb), true),
+      Eq(verify(s, <'spend', o, m>, spk), true), StampedBeforeQDay(c) ]->
+    [ ]
+
+/* A receiver accepts a spend signed by a key the committed shadow key handed the coin to. */
+rule AcceptHandedOver:
+    [ !BitPub(o, pkb), !Stamped(c), In(<o, spk, c, rpk, l, m, s>) ]
+  --[ Accept(o, m, rpk), Eq(verify(c, <'commit', o, spk>, pkb), true),
+      Eq(verify(l, <'link', o, rpk>, spk), true),
+      Eq(verify(s, <'spend', o, m>, rpk), true), StampedBeforeQDay(c) ]->
+    [ ]
+
+restriction Equality:
+  "All x y #i. Eq(x, y) @ #i ==> x = y"
+
+restriction OneQDay:
+  "All #i #j. QDay() @ #i & QDay() @ #j ==> #i = #j"
+
+/* The receiver counts only commitments timestamped before its Q-Day. */
+restriction TimestampBeforeQDay:
+  "All c #a. StampedBeforeQDay(c) @ #a ==>
+     (Ex #s. Stamp(c) @ #s & (All #q. QDay() @ #q ==> #s < #q))"
+
+/* Sanity: the model can accept an owner's spend after Q-Day, and a recipient's. */
+lemma owner_spend_can_be_accepted:
+  exists-trace
+  "Ex o m k #a #q #b #c. Accept(o, m, k) @ #a & QDay() @ #q & BitKeyFalls(o) @ #b & Commit(o, k) @ #c
+     & #q < #b & #b < #a & not (Ex sk #l. ShadowLeaks(o, sk) @ #l)"
+
+lemma handed_over_spend_can_be_accepted:
+  exists-trace
+  "Ex o m k #a #h. Accept(o, m, k) @ #a & Handover(o, k) @ #h"
+
+/*
+  The standing property. Every accepted spend was signed by the holder of a shadow key the coin's owner
+  committed to, or handed the coin to, unless that shadow key itself was stolen. Recovering the Bitcoin
+  key after Q-Day does not let an attacker spend with standing.
+*/
+lemma accepted_spends_come_from_shadow_keys:
+  "All o m k #a. Accept(o, m, k) @ #a ==>
+     (Ex #s. Signed(o, m, k) @ #s) |
+     (Ex #l. ShadowLeaks(o, k) @ #l) |
+     (Ex spk #c #l. Commit(o, spk) @ #c & ShadowLeaks(o, spk) @ #l)"
+
+/* A commitment the attacker makes with a recovered Bitcoin key never gains standing. */
+lemma no_standing_from_a_fallen_bitcoin_key:
+  "All o m k #a. Accept(o, m, k) @ #a & not (Ex #l. ShadowLeaks(o, k) @ #l) & not (Ex sk #l. ShadowLeaks(o, sk) @ #l)
+     ==> (Ex #c. Commit(o, k) @ #c) | (Ex #h. Handover(o, k) @ #h)"
+
+end

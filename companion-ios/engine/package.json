@@ -1,0 +1,20 @@
+{
+  "name": "qproof-ios-engine",
+  "private": true,
+  "type": "module",
+  "description": "The Q-Proof core, bundled for JavaScriptCore inside the iOS app. One verifier for app, server and explorer.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^1.3.0",
+    "@noble/hashes": "^1.8.0",
+    "@scure/bip39": "1.6.0"
+  },
+  "devDependencies": {
+    "bitcoinjs-lib": "^7.0.5",
+    "buffer": "^6.0.3",
+    "esbuild": "0.25.12"
+  }
+}

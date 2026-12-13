@@ -1,0 +1,1251 @@
+PASS tests/unit/hd-aezeed.test.js (12.203 s)
+PASS tests/unit/qproof-unsettled-spend.test.ts (5.269 s)
+PASS tests/unit/qproof-hermes-await.test.ts
+PASS tests/unit/qproof-custody-flow.test.ts
+PASS tests/unit/watch-only-wallet.test.js
+PASS tests/unit/qproof-per-output.test.ts
+PASS tests/unit/transaction-status.test.tsx
+  ● Console
+
+    console.log
+      Biometrics biometricType failed
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      TypeError: Cannot read properties of undefined (reading 'isSensorAvailable')
+          at ReactNativeBiometrics.isSensorAvailable (./app/node_modules/react-native-biometrics/index.ts:154:21)
+          at ./app/hooks/useBiometrics.ts:148:62
+          at fetchBiometricEnabledStatus (./app/hooks/useBiometrics.ts:125:35)
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      Biometrics biometricType failed
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      TypeError: Cannot read properties of undefined (reading 'isSensorAvailable')
+          at ReactNativeBiometrics.isSensorAvailable (./app/node_modules/react-native-biometrics/index.ts:154:21)
+          at ./app/hooks/useBiometrics.ts:148:62
+          at fetchBiometricEnabledStatus (./app/hooks/useBiometrics.ts:125:35)
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      Biometrics biometricType failed
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      TypeError: Cannot read properties of undefined (reading 'isSensorAvailable')
+          at ReactNativeBiometrics.isSensorAvailable (./app/node_modules/react-native-biometrics/index.ts:154:21)
+          at ./app/hooks/useBiometrics.ts:148:62
+          at fetchBiometricEnabledStatus (./app/hooks/useBiometrics.ts:125:35)
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      Biometrics biometricType failed
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      TypeError: Cannot read properties of undefined (reading 'isSensorAvailable')
+          at ReactNativeBiometrics.isSensorAvailable (./app/node_modules/react-native-biometrics/index.ts:154:21)
+          at ./app/hooks/useBiometrics.ts:148:62
+          at fetchBiometricEnabledStatus (./app/hooks/useBiometrics.ts:125:35)
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      Biometrics biometricType failed
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      TypeError: Cannot read properties of undefined (reading 'isSensorAvailable')
+          at ReactNativeBiometrics.isSensorAvailable (./app/node_modules/react-native-biometrics/index.ts:154:21)
+          at ./app/hooks/useBiometrics.ts:148:62
+          at fetchBiometricEnabledStatus (./app/hooks/useBiometrics.ts:125:35)
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      Biometrics biometricType failed
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      TypeError: Cannot read properties of undefined (reading 'isSensorAvailable')
+          at ReactNativeBiometrics.isSensorAvailable (./app/node_modules/react-native-biometrics/index.ts:154:21)
+          at ./app/hooks/useBiometrics.ts:148:62
+          at fetchBiometricEnabledStatus (./app/hooks/useBiometrics.ts:125:35)
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      Biometrics biometricType failed
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      TypeError: Cannot read properties of undefined (reading 'isSensorAvailable')
+          at ReactNativeBiometrics.isSensorAvailable (./app/node_modules/react-native-biometrics/index.ts:154:21)
+          at ./app/hooks/useBiometrics.ts:148:62
+          at fetchBiometricEnabledStatus (./app/hooks/useBiometrics.ts:125:35)
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      Biometrics biometricType failed
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      TypeError: Cannot read properties of undefined (reading 'isSensorAvailable')
+          at ReactNativeBiometrics.isSensorAvailable (./app/node_modules/react-native-biometrics/index.ts:154:21)
+          at ./app/hooks/useBiometrics.ts:148:62
+          at fetchBiometricEnabledStatus (./app/hooks/useBiometrics.ts:125:35)
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      Biometrics biometricType failed
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      TypeError: Cannot read properties of undefined (reading 'isSensorAvailable')
+          at ReactNativeBiometrics.isSensorAvailable (./app/node_modules/react-native-biometrics/index.ts:154:21)
+          at ./app/hooks/useBiometrics.ts:148:62
+          at fetchBiometricEnabledStatus (./app/hooks/useBiometrics.ts:125:35)
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      Biometrics biometricType failed
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      TypeError: Cannot read properties of undefined (reading 'isSensorAvailable')
+          at ReactNativeBiometrics.isSensorAvailable (./app/node_modules/react-native-biometrics/index.ts:154:21)
+          at ./app/hooks/useBiometrics.ts:148:62
+          at fetchBiometricEnabledStatus (./app/hooks/useBiometrics.ts:125:35)
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      setting up interval to check tx...
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      Biometrics biometricType failed
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      TypeError: Cannot read properties of undefined (reading 'isSensorAvailable')
+          at ReactNativeBiometrics.isSensorAvailable (./app/node_modules/react-native-biometrics/index.ts:154:21)
+          at ./app/hooks/useBiometrics.ts:148:62
+          at fetchBiometricEnabledStatus (./app/hooks/useBiometrics.ts:125:35)
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      setting up interval to check tx...
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+PASS tests/unit/hd-segwit-bech32-wallet.test.js
+  ● Console
+
+    console.error
+      process.env.HD_MNEMONIC_BIP84 not set, skipped
+
+      219 |   it('can createTransaction with a correct feerate (with lenghty segwit address)', () => {
+      220 |     if (!process.env.HD_MNEMONIC_BIP84) {
+    > 221 |       console.error('process.env.HD_MNEMONIC_BIP84 not set, skipped');
+          |               ^
+      222 |       return;
+      223 |     }
+      224 |     const hd = new HDSegwitBech32Wallet();
+
+      at Object.error (tests/unit/hd-segwit-bech32-wallet.test.js:221:15)
+
+    console.error
+      process.env.HD_MNEMONIC_BIP84 not set, skipped
+
+      255 |   it('can createTransaction with OP_RETURN', () => {
+      256 |     if (!process.env.HD_MNEMONIC_BIP84) {
+    > 257 |       console.error('process.env.HD_MNEMONIC_BIP84 not set, skipped');
+          |               ^
+      258 |       return;
+      259 |     }
+      260 |     const hd = new HDSegwitBech32Wallet();
+
+      at Object.error (tests/unit/hd-segwit-bech32-wallet.test.js:257:15)
+
+PASS tests/unit/qproof-roundtrip.test.ts
+PASS tests/unit/qproof-custody.test.ts
+PASS tests/unit/hd-segwit-p2sh-wallet.test.ts
+PASS tests/unit/qproof-registry.test.ts
+PASS tests/unit/qproof-network.test.ts
+PASS tests/unit/qproof-receipt-v2.test.ts
+PASS tests/unit/blocks-accordion.test.tsx
+  ● Console
+
+    console.warn
+      BlocksAccordion: block timestamps fetch failed Error: network
+          at Object.<anonymous> (./app/tests/unit/blocks-accordion.test.tsx:140:50)
+          at Promise.then.completed (./app/node_modules/jest-circus/build/utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (./app/node_modules/jest-circus/build/utils.js:231:10)
+          at _callCircusTest (./app/node_modules/jest-circus/build/run.js:316:40)
+          at _runTest (./app/node_modules/jest-circus/build/run.js:252:3)
+          at _runTestsForDescribeBlock (./app/node_modules/jest-circus/build/run.js:126:9)
+          at _runTestsForDescribeBlock (./app/node_modules/jest-circus/build/run.js:121:9)
+          at run (./app/node_modules/jest-circus/build/run.js:71:3)
+          at runAndTransformResultsToJestFormat (./app/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+
+      13 |     return;
+      14 |   }
+    > 15 |   consoleWarnOrig.apply(consoleWarnOrig, args);
+         |                   ^
+      16 | };
+      17 |
+      18 | const consoleLogOrig = console.log;
+
+      at console.apply [as warn] (tests/setup.js:15:19)
+      at components/BlocksAccordion.tsx:191:17
+
+PASS tests/unit/segwit-bech32-wallet.test.js
+PASS tests/unit/deeplink-schema-match.test.js
+PASS tests/unit/wallet-import.test.ts
+PASS tests/unit/hd-legacy-wallet.test.js
+  ● Console
+
+    console.error
+      process.env.HD_MNEMONIC_OLD not set, skipped
+
+       8 |   it('works', async () => {
+       9 |     if (!process.env.HD_MNEMONIC_OLD) {
+    > 10 |       console.error('process.env.HD_MNEMONIC_OLD not set, skipped');
+         |               ^
+      11 |       return;
+      12 |     }
+      13 |     const hd = new HDLegacyP2PKHWallet();
+
+      at Object.error (tests/unit/hd-legacy-wallet.test.js:10:15)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7)
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+    console.error
+      process.env.HD_MNEMONIC_OLD not set, skipped
+
+      44 |   it('can create TX', async () => {
+      45 |     if (!process.env.HD_MNEMONIC_OLD) {
+    > 46 |       console.error('process.env.HD_MNEMONIC_OLD not set, skipped');
+         |               ^
+      47 |       return;
+      48 |     }
+      49 |     const hd = new HDLegacyP2PKHWallet();
+
+      at Object.error (tests/unit/hd-legacy-wallet.test.js:46:15)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7)
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+PASS tests/unit/qproof-unsettled-warning.test.tsx
+  ● Console
+
+    console.log
+      send/confirm - useEffect
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      address =  [
+        {
+          address: 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4',
+          value: 1000
+        }
+      ]
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      send/confirm - useEffect
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      address =  [
+        {
+          address: 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4',
+          value: 1000
+        }
+      ]
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      send/confirm - useEffect
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      address =  [
+        {
+          address: 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4',
+          value: 1000
+        }
+      ]
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      send/confirm - useEffect
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      address =  [
+        {
+          address: 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4',
+          value: 1000
+        }
+      ]
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      send/confirm - useEffect
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      address =  [
+        {
+          address: 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4',
+          value: 1000
+        }
+      ]
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+PASS tests/unit/arkade-background.test.ts
+PASS tests/unit/add-wallet-stack.test.ts
+PASS tests/unit/storage.test.js
+PASS tests/unit/legacy-wallet.test.js
+PASS tests/unit/header-params-regression.test.tsx
+  ● Console
+
+    console.log
+      send/confirm - useEffect
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      address =  [
+        {
+          address: 'bc1qtestaddress0000000000000000000000000000',
+          value: 1234
+        }
+      ]
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+PASS tests/unit/addresses.test.ts
+PASS tests/unit/multisig-hd-wallet.test.js
+  ● Console
+
+    console.error
+      process.env.MNEMONICS_COBO not set, skipped
+
+      27 | describe('multisig-wallet (p2sh)', () => {
+      28 |   if (!process.env.MNEMONICS_COBO) {
+    > 29 |     console.error('process.env.MNEMONICS_COBO not set, skipped');
+         |             ^
+      30 |     return;
+      31 |   }
+      32 |   if (!process.env.MNEMONICS_COLDCARD) {
+
+      at error (tests/unit/multisig-hd-wallet.test.js:29:13)
+      at Object.describe (tests/unit/multisig-hd-wallet.test.js:27:1)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      process.env.MNEMONICS_COBO not set, skipped
+
+      335 | describe('multisig-wallet (wrapped segwit)', () => {
+      336 |   if (!process.env.MNEMONICS_COBO) {
+    > 337 |     console.error('process.env.MNEMONICS_COBO not set, skipped');
+          |             ^
+      338 |     return;
+      339 |   }
+      340 |   if (!process.env.MNEMONICS_COLDCARD) {
+
+      at error (tests/unit/multisig-hd-wallet.test.js:337:13)
+      at Object.describe (tests/unit/multisig-hd-wallet.test.js:335:1)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      process.env.MNEMONICS_COBO not set, skipped
+
+      585 | describe('multisig-wallet (native segwit)', () => {
+      586 |   if (!process.env.MNEMONICS_COBO) {
+    > 587 |     console.error('process.env.MNEMONICS_COBO not set, skipped');
+          |             ^
+      588 |     return;
+      589 |   }
+      590 |   if (!process.env.MNEMONICS_COLDCARD) {
+
+      at error (tests/unit/multisig-hd-wallet.test.js:587:13)
+      at Object.describe (tests/unit/multisig-hd-wallet.test.js:585:1)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+PASS tests/unit/bip47.test.ts
+  ● Console
+
+    console.error
+      process.env.BIP47_HD_MNEMONIC not set, skipped
+
+      45 |   it('should work (samurai)', async () => {
+      46 |     if (!process.env.BIP47_HD_MNEMONIC) {
+    > 47 |       console.error('process.env.BIP47_HD_MNEMONIC not set, skipped');
+         |               ^
+      48 |       return;
+      49 |     }
+      50 |
+
+      at Object.<anonymous> (tests/unit/bip47.test.ts:47:15)
+
+    console.error
+      process.env.BIP47_HD_MNEMONIC not set, skipped
+
+       95 |   it('should work (sparrow)', async () => {
+       96 |     if (!process.env.BIP47_HD_MNEMONIC) {
+    >  97 |       console.error('process.env.BIP47_HD_MNEMONIC not set, skipped');
+          |               ^
+       98 |       return;
+       99 |     }
+      100 |
+
+      at Object.<anonymous> (tests/unit/bip47.test.ts:97:15)
+
+    console.error
+      process.env.BIP47_HD_MNEMONIC not set, skipped
+
+      121 |   it('should be able to create notification transaction', async () => {
+      122 |     if (!process.env.BIP47_HD_MNEMONIC) {
+    > 123 |       console.error('process.env.BIP47_HD_MNEMONIC not set, skipped');
+          |               ^
+      124 |       return;
+      125 |     }
+      126 |
+
+      at Object.<anonymous> (tests/unit/bip47.test.ts:123:15)
+
+    console.error
+      process.env.BIP47_HD_MNEMONIC not set, skipped
+
+      182 |   it('should be able to pay to PC', async () => {
+      183 |     if (!process.env.BIP47_HD_MNEMONIC) {
+    > 184 |       console.error('process.env.BIP47_HD_MNEMONIC not set, skipped');
+          |               ^
+      185 |       return;
+      186 |     }
+      187 |
+
+      at Object.<anonymous> (tests/unit/bip47.test.ts:184:15)
+
+    console.error
+      process.env.BIP47_HD_MNEMONIC not set, skipped
+
+      267 |   it('should be able to pay to PC (BIP-352 SilentPayments)', async () => {
+      268 |     if (!process.env.BIP47_HD_MNEMONIC) {
+    > 269 |       console.error('process.env.BIP47_HD_MNEMONIC not set, skipped');
+          |               ^
+      270 |       return;
+      271 |     }
+      272 |
+
+      at Object.<anonymous> (tests/unit/bip47.test.ts:269:15)
+
+    console.error
+      process.env.BIP47_HD_MNEMONIC not set, skipped
+
+      324 |   it('can unwrap addresses to send & receive', () => {
+      325 |     if (!process.env.BIP47_HD_MNEMONIC) {
+    > 326 |       console.error('process.env.BIP47_HD_MNEMONIC not set, skipped');
+          |               ^
+      327 |       return;
+      328 |     }
+      329 |
+
+      at Object.<anonymous> (tests/unit/bip47.test.ts:326:15)
+
+PASS tests/unit/qproof.test.ts
+PASS tests/unit/qproof-wallet-key.test.ts
+PASS tests/unit/qproof-key-algorithm.test.ts
+PASS tests/unit/hd-taproot-wallet.test.ts
+  ● Console
+
+    console.error
+      process.env.HD_MNEMONIC_BIP84 not set, skipped
+
+      94 |   it('can make xpub', async () => {
+      95 |     if (!process.env.HD_MNEMONIC_BIP84) {
+    > 96 |       console.error('process.env.HD_MNEMONIC_BIP84 not set, skipped');
+         |               ^
+      97 |       return;
+      98 |     }
+      99 |
+
+      at Object.<anonymous> (tests/unit/hd-taproot-wallet.test.ts:96:15)
+
+    console.error
+      process.env.HD_MNEMONIC_BIP84 not set, skipped
+
+      110 |   it('can createTransaction with a correct feerate', async () => {
+      111 |     if (!process.env.HD_MNEMONIC_BIP84) {
+    > 112 |       console.error('process.env.HD_MNEMONIC_BIP84 not set, skipped');
+          |               ^
+      113 |       return;
+      114 |     }
+      115 |     const hd = new HDTaprootWallet();
+
+      at Object.<anonymous> (tests/unit/hd-taproot-wallet.test.ts:112:15)
+
+    console.error
+      process.env.HD_MNEMONIC_BIP84 not set, skipped
+
+      144 |   it('can createTransaction with a correct feerate 2', async () => {
+      145 |     if (!process.env.HD_MNEMONIC_BIP84) {
+    > 146 |       console.error('process.env.HD_MNEMONIC_BIP84 not set, skipped');
+          |               ^
+      147 |       return;
+      148 |     }
+      149 |     const hd = new HDTaprootWallet();
+
+      at Object.<anonymous> (tests/unit/hd-taproot-wallet.test.ts:146:15)
+
+PASS tests/unit/qproof-mainnet-receipt.test.ts
+PASS tests/unit/clipboard-payment.test.ts
+PASS tests/unit/slip39-wallets.test.js
+PASS tests/unit/wallet-carousel-refresh.test.tsx
+PASS tests/unit/hd-legacy-electrum-seed-p2pkh-wallet.test.ts
+PASS tests/unit/hd-segwit-electrum-seed-p2wpkh-wallet.test.ts
+PASS tests/unit/qproof-mainnet-proof.test.ts
+PASS tests/unit/lightning-ark-derivation.test.ts
+PASS tests/unit/lightning-ark-wallet.test.ts
+PASS tests/unit/hd-legacy-breadwallet.test.js
+  ● Console
+
+    console.error
+      process.env.HD_MNEMONIC_BREAD not set, skipped
+
+       7 |   it('Legacy HD Breadwallet works', async () => {
+       8 |     if (!process.env.HD_MNEMONIC_BREAD) {
+    >  9 |       console.error('process.env.HD_MNEMONIC_BREAD not set, skipped');
+         |               ^
+      10 |       return;
+      11 |     }
+      12 |     const hdBread = new HDLegacyBreadwalletWallet();
+
+      at Object.error (tests/unit/hd-legacy-breadwallet.test.js:9:15)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7)
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+PASS tests/unit/qproof-mainnet-wallet.test.ts
+PASS tests/unit/transaction-list-item.test.tsx
+PASS tests/unit/segwit-p2sh-wallet.test.js
+PASS tests/unit/qproof-mainnet-lock.test.ts
+PASS tests/unit/isWatchOnlySegwitBech32.test.ts
+PASS tests/unit/bbqr.test.ts
+PASS tests/unit/payjoin-transaction.test.ts
+  ● Console
+
+    console.error
+      process.env.MNEMONICS_COLDCARD not set, skipped
+
+      22 |   it('throws if smth is wrong with pj transaction', async () => {
+      23 |     if (!process.env.MNEMONICS_COLDCARD) {
+    > 24 |       console.error('process.env.MNEMONICS_COLDCARD not set, skipped');
+         |               ^
+      25 |       return;
+      26 |     }
+      27 |     const w = new HDSegwitBech32Wallet();
+
+      at Object.<anonymous> (tests/unit/payjoin-transaction.test.ts:24:15)
+
+    console.error
+      process.env.MNEMONICS_COLDCARD not set, skipped
+
+      73 |   it('works', async () => {
+      74 |     if (!process.env.MNEMONICS_COLDCARD) {
+    > 75 |       console.error('process.env.MNEMONICS_COLDCARD not set, skipped');
+         |               ^
+      76 |       return;
+      77 |     }
+      78 |     const w = new HDSegwitBech32Wallet();
+
+      at Object.<anonymous> (tests/unit/payjoin-transaction.test.ts:75:15)
+
+PASS tests/unit/cosign.test.ts
+  ● Console
+
+    console.error
+      process.env.HD_MNEMONIC_OLD or HD_MNEMONIC_BIP49 not set, skipped
+
+      14 |   it('different descendants of AbstractHDElectrumWallet can cosign one transaction', async () => {
+      15 |     if (!process.env.HD_MNEMONIC_OLD || !process.env.HD_MNEMONIC_BIP49) {
+    > 16 |       console.error('process.env.HD_MNEMONIC_OLD or HD_MNEMONIC_BIP49 not set, skipped');
+         |               ^
+      17 |       return;
+      18 |     }
+      19 |
+
+      at Object.<anonymous> (tests/unit/cosign.test.ts:16:15)
+
+    console.error
+      process.env.HD_MNEMONIC_OLD or HD_MNEMONIC_BIP49 not set, skipped
+
+      198 |   it('HDSegwitBech32Wallet can cosign psbt with correct fingerprint', async () => {
+      199 |     if (!process.env.MNEMONICS_COBO) {
+    > 200 |       console.error('process.env.HD_MNEMONIC_OLD or HD_MNEMONIC_BIP49 not set, skipped');
+          |               ^
+      201 |       return;
+      202 |     }
+      203 |
+
+      at Object.<anonymous> (tests/unit/cosign.test.ts:200:15)
+
+    console.error
+      process.env.HD_MNEMONIC_BIP84 not set, skipped
+
+      220 |   it('can cosign with non-zero account', async () => {
+      221 |     if (!process.env.HD_MNEMONIC_BIP84) {
+    > 222 |       console.error('process.env.HD_MNEMONIC_BIP84 not set, skipped');
+          |               ^
+      223 |       return;
+      224 |     }
+      225 |
+
+      at Object.<anonymous> (tests/unit/cosign.test.ts:222:15)
+
+PASS tests/unit/use-clipboard-detection.test.ts
+PASS tests/unit/lightning-ark-wallet-onDelete.test.ts
+PASS tests/unit/QRCode.test.tsx
+PASS tests/unit/buy-bitcoin-button.test.tsx
+PASS tests/unit/float-buttons.test.tsx
+PASS tests/unit/qproof-legacy-restore.test.ts
+PASS tests/unit/bip38.test.ts
+PASS tests/unit/taproot-wallet.test.ts
+PASS tests/unit/contact-list.test.ts
+PASS tests/unit/provide-entropy.test.ts
+PASS tests/unit/settings-section.test.tsx
+PASS tests/unit/lnurl.test.js
+PASS tests/unit/qproof-mainnet-lock-screen.test.tsx
+PASS tests/unit/transaction-state-header.test.tsx
+PASS tests/unit/fs.test.ts
+PASS tests/unit/qproof-regtest-signer.test.ts
+PASS tests/unit/ecc.test.ts
+PASS tests/unit/segmented-control.test.tsx
+PASS tests/unit/loc.test.js
+  ● Console
+
+    console.log
+      🚧 👷 key 'details_add' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_more_options' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'option_amount_subtitle' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'option_label_subtitle' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'psbt_view_raw' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'psbt_raw_helper' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'qproof_available' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'qproof_max' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'privacy_clipboard_ios_paste_permission' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'redact_notifications' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'redact_notifications_subtitle' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'blocks_load_error' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'blocks_confirmed_latest' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'blocks_confirmed_summary' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'blocks_confirmed_fee_summary' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'address_label_placeholder' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'add_entropy_generated' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'add_entropy_mixed' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'add_entropy_remain' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'clipboard_lnurl' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'detect_on_clipboard' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'from_clipboard' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'use_address' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'use_invoice' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'use_lnurl' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_derivation_path_edit' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_derivation_path_invalid' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_export_history' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_import_notes' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_import_notes_after' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_import_notes_before' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_import_notes_no_changes' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_import_notes_review' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_import_notes_success' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_master_fingerprint_edit' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_master_fingerprint_invalid' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'buy_bitcoin' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_delete_wallet_error_message' not found in localizedStrings for language ru 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_add' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_more_options' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'option_amount_subtitle' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'option_label_subtitle' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'psbt_view_raw' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'psbt_raw_helper' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'qproof_available' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'qproof_max' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'privacy_clipboard_ios_paste_permission' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'redact_notifications' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'redact_notifications_subtitle' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'blocks_load_error' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'blocks_confirmed_latest' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'blocks_confirmed_summary' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'blocks_confirmed_fee_summary' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'address_label_placeholder' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'add_entropy_generated' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'add_entropy_mixed' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'add_entropy_remain' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'clipboard_lnurl' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'detect_on_clipboard' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'from_clipboard' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'use_address' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'use_invoice' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'use_lnurl' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_derivation_path_edit' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_derivation_path_invalid' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_export_history' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_import_notes' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_import_notes_after' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_import_notes_before' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_import_notes_no_changes' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_import_notes_review' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_import_notes_success' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_master_fingerprint_edit' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_master_fingerprint_invalid' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'buy_bitcoin' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+    console.log
+      🚧 👷 key 'details_delete_wallet_error_message' not found in localizedStrings for language fr_fr 🚧
+
+      at console.apply [as log] (tests/setup.js:35:18)
+          at Array.forEach (<anonymous>)
+          at Array.forEach (<anonymous>)
+
+PASS tests/unit/arkade-realm.test.ts
+  ● Console
+
+    console.log
+      [ArkadeRealm] Realm.deleteFile failed for /mock/Documents/arkade/arkade-ns.realm: disk error
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+    console.log
+      [ArkadeRealm] keeping encryption key for ns because Realm file cleanup failed; key preserved so a future delete retry can still decrypt the orphan
+
+      at console.apply [as log] (tests/setup.js:35:18)
+
+PASS tests/unit/settings-screen-options.test.ts
+PASS tests/unit/encryption.test.ts
+PASS tests/unit/checksumWords.test.ts
+PASS tests/unit/navigation-validation.test.ts
+PASS tests/unit/screen-menu-actions.test.ts
+PASS tests/unit/blueElectrum-lifecycle.test.ts
+PASS tests/unit/tooltip-menu-helpers.test.ts
+PASS tests/unit/qproof-explorer.test.ts
+PASS tests/unit/qproof-auto-receipt-trigger.test.ts
+PASS tests/unit/menu-elements.test.ts
+PASS tests/unit/currency.test.ts
+PASS tests/unit/bip39WordSuggestions.test.ts
+PASS tests/unit/isValidBech32Address.test.ts
+PASS tests/unit/qproof-sealed-store.test.ts
+PASS tests/unit/arkade-notifications.test.ts
+PASS tests/unit/qproof-spend-proven.test.ts
+PASS tests/unit/evp-bytes-to-key.test.ts
+PASS tests/unit/fiatUnit.test.ts
+PASS tests/unit/qproof-direct-stamp.test.ts
+PASS tests/unit/menu-actions.test.ts
+PASS tests/unit/qproof-custody-import-after-receipt.test.ts
+PASS tests/unit/qproof-release-flags.test.ts
+PASS tests/unit/native-header-menu-items.test.ts
+PASS tests/unit/qproof-anchor-headers.test.ts
+PASS tests/unit/qproof-sent-here.test.ts
+PASS tests/unit/transactionDisplayState.test.ts
+PASS tests/unit/electrum-confirmations-count.test.ts
+PASS tests/unit/qproof-send-lock-network.test.ts
+
+Test Suites: 98 passed, 98 total
+Tests:       2 skipped, 773 passed, 775 total
+Snapshots:   0 total
+Time:        60.671 s, estimated 68 s
+Ran all test suites matching /tests\/unit/i.
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.

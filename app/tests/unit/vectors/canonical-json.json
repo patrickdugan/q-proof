@@ -1,0 +1,67 @@
+{
+  "description": "Shared canonical-JSON vectors (RFC 8785 JCS, restricted to integers). Every Q-Proof verifier (Node, browser, iOS, BlueWallet) must produce `canonical` byte-for-byte and its SHA-256, and must reject every `invalid` input.",
+  "valid": [
+    {
+      "name": "key order",
+      "input": "{\"z\":1,\"a\":[\"x\",true]}",
+      "canonical": "{\"a\":[\"x\",true],\"z\":1}",
+      "sha256": "cf1a5a7cdfcf12358289f47f34af0c331456264aed30919b283cf1317adece57"
+    },
+    {
+      "name": "nested objects are sorted at every depth",
+      "input": "{\"b\":{\"d\":null,\"c\":false},\"a\":0}",
+      "canonical": "{\"a\":0,\"b\":{\"c\":false,\"d\":null}}",
+      "sha256": "ce9c158f7ea8f727a7b65316400fafb23ecf006395186c251385fd91f070b253"
+    },
+    {
+      "name": "keys sort by UTF-16 code units",
+      "input": "{\"é\":1,\"z\":2,\"A\":3,\"😀\":4,\"￿\":5,\"\":6}",
+      "canonical": "{\"\":6,\"A\":3,\"z\":2,\"é\":1,\"😀\":4,\"￿\":5}",
+      "sha256": "0828369a447af774eddde8892ed29d935d29462bb022b838268c9f88ded49395"
+    },
+    {
+      "name": "string escaping",
+      "input": "{\"s\":\"line\\nbreak \\\"q\\\" \\\\ \\u0007 \\u001f é 😀   /\"}",
+      "canonical": "{\"s\":\"line\\nbreak \\\"q\\\" \\\\ \\u0007 \\u001f é 😀   /\"}",
+      "sha256": "f0f8292bd02b3e1384a437cf11983ee00e1154e4477da205f771fb0e4388eb96"
+    },
+    {
+      "name": "integers only, no exponent or decimals",
+      "input": "{\"value_sats\":2100000000000000,\"zero\":0,\"negative\":-42}",
+      "canonical": "{\"negative\":-42,\"value_sats\":2100000000000000,\"zero\":0}",
+      "sha256": "cef99d2ced62cfc36325c83cf18e3c82619f803675928a720301df737730301b"
+    },
+    {
+      "name": "mainnet claim",
+      "input": "{\"format\":\"qproof-mainnet-output-v2\",\"network\":\"mainnet\",\"txid\":\"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\",\"vout\":0,\"address\":\"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4\",\"value_sats\":8000,\"qproof_key\":\"MIIHsjALBglghkgBZQMEAxIDggehAA\",\"issued_at\":\"2026-12-07T20:00:00Z\"}",
+      "canonical": "{\"address\":\"bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4\",\"format\":\"qproof-mainnet-output-v2\",\"issued_at\":\"2026-12-07T20:00:00Z\",\"network\":\"mainnet\",\"qproof_key\":\"MIIHsjALBglghkgBZQMEAxIDggehAA\",\"txid\":\"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\",\"value_sats\":8000,\"vout\":0}",
+      "sha256": "cb1dd04b085699c97d75d21fbd69cec559dfcc08a0f34346c499f756cfa0d6eb"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "fraction",
+      "input": "{\"v\":1.5}"
+    },
+    {
+      "name": "exponent",
+      "input": "{\"v\":1e21}"
+    },
+    {
+      "name": "negative zero",
+      "input": "{\"v\":-0}"
+    },
+    {
+      "name": "unsafe integer",
+      "input": "{\"v\":9007199254740993}"
+    },
+    {
+      "name": "lone surrogate",
+      "input": "{\"v\":\"\\ud800\"}"
+    },
+    {
+      "name": "prototype key",
+      "input": "{\"__proto__\":1}"
+    }
+  ]
+}

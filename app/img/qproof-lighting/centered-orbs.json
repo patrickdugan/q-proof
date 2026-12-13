@@ -1,0 +1,28 @@
+{
+  "canvas": 2048,
+  "center": [
+    1024,
+    1024
+  ],
+  "radius": 100,
+  "color": "#8fff53",
+  "layers": [
+    {
+      "blur": 32,
+      "opacity": 0.6
+    },
+    {
+      "blur": 64,
+      "opacity": 0.6833333333
+    },
+    {
+      "blur": 128,
+      "opacity": 0.7666666667
+    },
+    {
+      "blur": 256,
+      "opacity": 0.85
+    }
+  ],
+  "method": "Four equal concentric circles; Gaussian blur; source-over composition. No offset sources, radial gradients, floor reflection or contact-shadow layers."
+}

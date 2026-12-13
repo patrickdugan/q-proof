@@ -1,0 +1,20 @@
+<resources>
+    <!-- Android 12+ draws its own launch splash from the app icon. Q-Proof's icon has no adaptive
+         background, so the system put it on a white circle over a grey screen. Keep it black. -->
+    <style name="AppTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#080a09</item>
+        <item name="android:windowSplashScreenBackground">#080a09</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#080a09</item>
+    </style>
+
+    <style name="WidgetTextPrimary">
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="WidgetTextSecondary">
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+</resources>

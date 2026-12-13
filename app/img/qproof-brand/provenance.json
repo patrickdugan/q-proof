@@ -1,0 +1,6 @@
+{
+  "source": "branding/qproof; original Figma wordmark geometry and the user-provided outlined logo reference dated 2026-10-24",
+  "variants": "Outlined orbital mark and shield. Dark-background variant uses the requested white checkmark; light/reference variants are monochrome.",
+  "generator": "branding/qproof/build_brand.py",
+  "authorization": "User asked to match the supplied logo and replace it wherever used."
+}

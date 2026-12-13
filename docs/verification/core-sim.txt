@@ -1,0 +1,22 @@
+
+> sim
+> node --import tsx sim/attack.ts 2000 1
+
+{
+ "seed": 1,
+ "seconds": 541,
+ "trials": 2000,
+ "flooded": 99,
+ "lateHeaders": 191,
+ "equivocation": 171,
+ "attackerChains": 2000,
+ "newAttackerStanding": 34,
+ "oldAttackerVerified": 0,
+ "oldAttackerVerifiedWhenProtected": 0,
+ "honestChains": 747,
+ "honestStanding": 209,
+ "tamper": 747,
+ "wrongPage": 747,
+ "unconfirmed": 1188,
+ "failures": 0
+}

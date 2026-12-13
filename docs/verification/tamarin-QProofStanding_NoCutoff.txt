@@ -1,0 +1,517 @@
+maude tool: 'maude'
+ checking version: WARNING:
+
+ 'maude --version' returned unsupported version '3.5.1'
+ Please install one of the following versions of Maude: 2.7.1, 3.0, 3.1, 3.2.1, 3.2.2, 3.3, 3.3.1, 3.4, 3.5
+
+Detailed results from testing 'maude'
+ command: maude --version
+ stdin:   
+ stdout:  3.5.1
+
+ stderr:  
+ checking installation: OK.
+[Theory QProofStanding_NoCutoff] Theory loaded
+[Theory QProofStanding_NoCutoff] Theory translated
+[Theory QProofStanding_NoCutoff] Derivation checks started
+[Theory QProofStanding_NoCutoff] Derivation checks ended
+[Theory QProofStanding_NoCutoff] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+theory QProofStanding_NoCutoff begin
+
+// Function signature and definition of the equational theory E
+
+functions: fst/1, pair/2, pk/1, sign/2, snd/1, true/0, verify/3
+equations:
+    fst(<x.1, x.2>) = x.1,
+    snd(<x.1, x.2>) = x.2,
+    verify(sign(x.1, x.2), x.1, pk(x.2)) = true
+
+
+
+
+
+
+
+rule (modulo E) Coin:
+   [ Fr( ~o ), Fr( ~bk ), Fr( ~sk ) ]
+  --[ Coin( ~o ) ]->
+   [
+   !BitKey( ~o, ~bk ), !BitPub( ~o, pk(~bk) ), !Shadow( ~o, ~sk ),
+   Out( <~o, pk(~bk), pk(~sk)> )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Commit:
+   [ !BitKey( o, bk ), !Shadow( o, sk ) ]
+  --[ Commit( o, pk(sk) ) ]->
+   [ Out( sign(<'commit', o, pk(sk)>, bk) ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Timestamp:
+   [ In( x ) ] --[ Stamp( x ) ]-> [ !Stamped( x ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) QDay:
+   [ ] --[ QDay( ) ]-> [ !AfterQDay( ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) QuantumBreak:
+   [ !BitKey( o, bk ), !AfterQDay( ) ]
+  --[ BitKeyFalls( o ) ]->
+   [ Out( bk ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) ShadowLeak:
+   [ !Shadow( o, sk ) ] --[ ShadowLeaks( o, pk(sk) ) ]-> [ Out( sk ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) OwnerSpend:
+   [ !Shadow( o, sk ), Fr( ~m ) ]
+  --[ Signed( o, ~m, pk(sk) ) ]->
+   [ Out( <~m, sign(<'spend', o, ~m>, sk)> ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Recipient:
+   [ !Shadow( o, sk ), Fr( ~rk ) ]
+  --[ Recipient( o, pk(~rk) ) ]->
+   [ !RShadow( o, ~rk ), Out( pk(~rk) ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Handover:
+   [ !Shadow( o, sk ), !RShadow( o, rk ) ]
+  --[ Handover( o, pk(rk) ) ]->
+   [ Out( sign(<'link', o, pk(rk)>, sk) ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) RecipientSpend:
+   [ !RShadow( o, rk ), Fr( ~m ) ]
+  --[ Signed( o, ~m, pk(rk) ) ]->
+   [ Out( <~m, sign(<'spend', o, ~m>, rk)> ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) RecipientLeak:
+   [ !RShadow( o, rk ) ] --[ ShadowLeaks( o, pk(rk) ) ]-> [ Out( rk ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) AcceptDirect:
+   [ !BitPub( o, pkb ), !Stamped( c ), In( <o, spk, c, m, s> ) ]
+  --[
+  Accept( o, m, spk ), Eq( verify(c, <'commit', o, spk>, pkb), true ),
+  Eq( verify(s, <'spend', o, m>, spk), true ), StampedBeforeQDay( c )
+  ]->
+   [ ]
+
+  /*
+  rule (modulo AC) AcceptDirect:
+     [ !BitPub( o, pkb ), !Stamped( c ), In( <o, spk, c, m, s> ) ]
+    --[
+    Accept( o, m, spk ), Eq( z, true ), Eq( z.1, true ),
+    StampedBeforeQDay( c )
+    ]->
+     [ ]
+    variants (modulo AC)
+    1. c     = c.9
+       m     = m.9
+       o     = o.9
+       pkb   = pkb.9
+       s     = s.9
+       spk   = spk.9
+       z     = verify(c.9, <'commit', o.9, spk.9>, pkb.9)
+       z.1   = verify(s.9, <'spend', o.9, m.9>, spk.9)
+    
+    2. c     = c.13
+       m     = x.9
+       o     = x.10
+       pkb   = pkb.13
+       s     = sign(<'spend', x.10, x.9>, x.12)
+       spk   = pk(x.12)
+       z     = verify(c.13, <'commit', x.10, pk(x.12)>, pkb.13)
+       z.1   = true
+    
+    3. c     = sign(<'commit', x.9, x.10>, x.11)
+       m     = m.12
+       o     = x.9
+       pkb   = pk(x.11)
+       s     = s.12
+       spk   = x.10
+       z     = true
+       z.1   = verify(s.12, <'spend', x.9, m.12>, x.10)
+    
+    4. c     = sign(<'commit', x.9, pk(x.10)>, x.11)
+       m     = x.12
+       o     = x.9
+       pkb   = pk(x.11)
+       s     = sign(<'spend', x.9, x.12>, x.10)
+       spk   = pk(x.10)
+       z     = true
+       z.1   = true
+  */
+
+rule (modulo E) AcceptHandedOver:
+   [ !BitPub( o, pkb ), !Stamped( c ), In( <o, spk, c, rpk, l, m, s> ) ]
+  --[
+  Accept( o, m, rpk ), Eq( verify(c, <'commit', o, spk>, pkb), true ),
+  Eq( verify(l, <'link', o, rpk>, spk), true ),
+  Eq( verify(s, <'spend', o, m>, rpk), true ), StampedBeforeQDay( c )
+  ]->
+   [ ]
+
+  /*
+  rule (modulo AC) AcceptHandedOver:
+     [ !BitPub( o, pkb ), !Stamped( c ), In( <o, spk, c, rpk, l, m, s> ) ]
+    --[
+    Accept( o, m, rpk ), Eq( z, true ), Eq( z.1, true ), Eq( z.2, true ),
+    StampedBeforeQDay( c )
+    ]->
+     [ ]
+    variants (modulo AC)
+    1. c     = c.12
+       l     = l.12
+       m     = m.12
+       o     = o.12
+       pkb   = pkb.12
+       rpk   = rpk.12
+       s     = s.12
+       spk   = spk.12
+       z     = verify(c.12, <'commit', o.12, spk.12>, pkb.12)
+       z.1   = verify(l.12, <'link', o.12, rpk.12>, spk.12)
+       z.2   = verify(s.12, <'spend', o.12, m.12>, rpk.12)
+    
+    2. c     = c.15
+       l     = sign(<'link', x.12, x.13>, x.14)
+       m     = m.15
+       o     = x.12
+       pkb   = pkb.15
+       rpk   = x.13
+       s     = s.15
+       spk   = pk(x.14)
+       z     = verify(c.15, <'commit', x.12, pk(x.14)>, pkb.15)
+       z.1   = true
+       z.2   = verify(s.15, <'spend', x.12, m.15>, x.13)
+    
+    3. c     = c.16
+       l     = l.16
+       m     = x.12
+       o     = x.13
+       pkb   = pkb.16
+       rpk   = pk(x.15)
+       s     = sign(<'spend', x.13, x.12>, x.15)
+       spk   = spk.16
+       z     = verify(c.16, <'commit', x.13, spk.16>, pkb.16)
+       z.1   = verify(l.16, <'link', x.13, pk(x.15)>, spk.16)
+       z.2   = true
+    
+    4. c     = c.16
+       l     = sign(<'link', x.12, pk(x.13)>, x.14)
+       m     = x.15
+       o     = x.12
+       pkb   = pkb.16
+       rpk   = pk(x.13)
+       s     = sign(<'spend', x.12, x.15>, x.13)
+       spk   = pk(x.14)
+       z     = verify(c.16, <'commit', x.12, pk(x.14)>, pkb.16)
+       z.1   = true
+       z.2   = true
+    
+    5. c     = sign(<'commit', x.12, x.13>, x.14)
+       l     = l.15
+       m     = m.15
+       o     = x.12
+       pkb   = pk(x.14)
+       rpk   = rpk.15
+       s     = s.15
+       spk   = x.13
+       z     = true
+       z.1   = verify(l.15, <'link', x.12, rpk.15>, x.13)
+       z.2   = verify(s.15, <'spend', x.12, m.15>, rpk.15)
+    
+    6. c     = sign(<'commit', x.12, x.13>, x.14)
+       l     = l.18
+       m     = x.16
+       o     = x.12
+       pkb   = pk(x.14)
+       rpk   = pk(x.17)
+       s     = sign(<'spend', x.12, x.16>, x.17)
+       spk   = x.13
+       z     = true
+       z.1   = verify(l.18, <'link', x.12, pk(x.17)>, x.13)
+       z.2   = true
+    
+    7. c     = sign(<'commit', x.12, pk(x.13)>, x.14)
+       l     = sign(<'link', x.12, x.15>, x.13)
+       m     = m.16
+       o     = x.12
+       pkb   = pk(x.14)
+       rpk   = x.15
+       s     = s.16
+       spk   = pk(x.13)
+       z     = true
+       z.1   = true
+       z.2   = verify(s.16, <'spend', x.12, m.16>, x.15)
+    
+    8. c     = sign(<'commit', x.12, pk(x.13)>, x.14)
+       l     = sign(<'link', x.12, pk(x.15)>, x.13)
+       m     = x.16
+       o     = x.12
+       pkb   = pk(x.14)
+       rpk   = pk(x.15)
+       s     = sign(<'spend', x.12, x.16>, x.15)
+       spk   = pk(x.13)
+       z     = true
+       z.1   = true
+       z.2   = true
+  */
+
+restriction Equality:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  // safety formula
+
+restriction OneQDay:
+  "∀ #i #j. ((QDay( ) @ #i) ∧ (QDay( ) @ #j)) ⇒ (#i = #j)"
+  // safety formula
+
+lemma owner_spend_can_be_accepted:
+  exists-trace
+  "∃ o m k #a #q #b #c.
+    ((((((Accept( o, m, k ) @ #a) ∧ (QDay( ) @ #q)) ∧
+        (BitKeyFalls( o ) @ #b)) ∧
+       (Commit( o, k ) @ #c)) ∧
+      (#q < #b)) ∧
+     (#b < #a)) ∧
+    (¬(∃ sk #l. ShadowLeaks( o, sk ) @ #l))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ o m k #a #q #b #c.
+  (Accept( o, m, k ) @ #a) ∧
+  (QDay( ) @ #q) ∧
+  (BitKeyFalls( o ) @ #b) ∧
+  (Commit( o, k ) @ #c)
+ ∧
+  (#q < #b) ∧ (#b < #a) ∧ (∀ sk #l. (ShadowLeaks( o, sk ) @ #l) ⇒ ⊥)"
+*/
+simplify
+solve( !BitKey( o, bk ) ▶₀ #b )
+  case Coin
+  solve( !AfterQDay( ) ▶₁ #b )
+    case QDay
+    solve( !BitKey( ~o, bk.1 ) ▶₀ #c )
+      case Coin
+      solve( !Shadow( ~o, sk ) ▶₁ #c )
+        case Coin
+        solve( Accept( ~o, m, pk(~sk) ) @ #a )
+          case AcceptDirect
+          solve( !BitPub( ~o, pk(x) ) ▶₀ #a )
+            case Coin
+            solve( !Stamped( sign(<'commit', ~o, pk(~sk)>, ~bk) ) ▶₁ #a )
+              case Timestamp
+              solve( !KU( sign(<'spend', ~o, m>, ~sk) ) @ #vk.8 )
+                case OwnerSpend
+                solve( !KU( ~o ) @ #vk.2 )
+                  case Coin
+                  solve( !KU( ~m ) @ #vk.8 )
+                    case OwnerSpend
+                    solve( !KU( sign(<'commit', ~o, pk(~sk)>, ~bk) ) @ #vk.8 )
+                      case Commit
+                      solve( !KU( pk(~sk) ) @ #vk.8 )
+                        case Coin
+                        SOLVED // trace found
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma handed_over_spend_can_be_accepted:
+  exists-trace
+  "∃ o m k #a #h. (Accept( o, m, k ) @ #a) ∧ (Handover( o, k ) @ #h)"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ o m k #a #h. (Accept( o, m, k ) @ #a) ∧ (Handover( o, k ) @ #h)"
+*/
+simplify
+solve( !Shadow( o, sk ) ▶₀ #h )
+  case Coin
+  solve( !RShadow( ~o, rk ) ▶₁ #h )
+    case Recipient
+    solve( Accept( ~o, m, pk(~rk) ) @ #a )
+      case AcceptDirect
+      solve( !BitPub( ~o, pk(x) ) ▶₀ #a )
+        case Coin
+        solve( !Stamped( sign(<'commit', ~o, pk(~rk)>, ~bk) ) ▶₁ #a )
+          case Timestamp
+          solve( !KU( sign(<'commit', ~o, pk(~rk)>, ~bk) ) @ #vk.5 )
+            case c_sign
+            solve( !KU( ~bk ) @ #vk.11 )
+              case QuantumBreak
+              solve( !KU( sign(<'spend', ~o, m>, ~rk) ) @ #vk.11 )
+                case RecipientSpend
+                solve( !KU( ~o ) @ #vk.6 )
+                  case Coin
+                  solve( !KU( ~m ) @ #vk.11 )
+                    case RecipientSpend
+                    solve( !KU( pk(~rk) ) @ #vk.11 )
+                      case Recipient
+                      SOLVED // trace found
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma accepted_spends_come_from_shadow_keys:
+  all-traces
+  "∀ o m k #a.
+    (Accept( o, m, k ) @ #a) ⇒
+    (((∃ #s. Signed( o, m, k ) @ #s) ∨ (∃ #l. ShadowLeaks( o, k ) @ #l)) ∨
+     (∃ spk #c #l. (Commit( o, spk ) @ #c) ∧ (ShadowLeaks( o, spk ) @ #l)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ o m k #a.
+  (Accept( o, m, k ) @ #a)
+ ∧
+  (∀ #s. (Signed( o, m, k ) @ #s) ⇒ ⊥) ∧
+  (∀ #l. (ShadowLeaks( o, k ) @ #l) ⇒ ⊥) ∧
+  (∀ spk #c #l.
+    (Commit( o, spk ) @ #c) ∧ (ShadowLeaks( o, spk ) @ #l) ⇒ ⊥)"
+*/
+simplify
+solve( Accept( o, m, k ) @ #a )
+  case AcceptDirect
+  solve( !BitPub( o, pk(x) ) ▶₀ #a )
+    case Coin
+    solve( !Stamped( sign(<'commit', ~o, pk(x)>, ~bk) ) ▶₁ #a )
+      case Timestamp
+      solve( !KU( sign(<'commit', ~o, pk(x)>, ~bk) ) @ #vk.5 )
+        case c_sign
+        solve( !KU( ~bk ) @ #vk.11 )
+          case QuantumBreak
+          solve( !KU( sign(<'spend', ~o, m>, x) ) @ #vk.11 )
+            case c_sign
+            solve( !KU( pk(x) ) @ #vk.10 )
+              case Coin_case_1
+              solve( !KU( ~bk.1 ) @ #vk.15 )
+                case QuantumBreak
+                solve( !KU( ~o ) @ #vk.10 )
+                  case Coin
+                  SOLVED // trace found
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma no_standing_from_a_fallen_bitcoin_key:
+  all-traces
+  "∀ o m k #a.
+    (((Accept( o, m, k ) @ #a) ∧ (¬(∃ #l. ShadowLeaks( o, k ) @ #l))) ∧
+     (¬(∃ sk #l. ShadowLeaks( o, sk ) @ #l))) ⇒
+    ((∃ #c. Commit( o, k ) @ #c) ∨ (∃ #h. Handover( o, k ) @ #h))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ o m k #a.
+  (Accept( o, m, k ) @ #a)
+ ∧
+  (∀ #l. (ShadowLeaks( o, k ) @ #l) ⇒ ⊥) ∧
+  (∀ sk #l. (ShadowLeaks( o, sk ) @ #l) ⇒ ⊥) ∧
+  (∀ #c. (Commit( o, k ) @ #c) ⇒ ⊥) ∧
+  (∀ #h. (Handover( o, k ) @ #h) ⇒ ⊥)"
+*/
+simplify
+solve( Accept( o, m, k ) @ #a )
+  case AcceptDirect
+  solve( !BitPub( o, pk(x) ) ▶₀ #a )
+    case Coin
+    solve( !Stamped( sign(<'commit', ~o, pk(x)>, ~bk) ) ▶₁ #a )
+      case Timestamp
+      solve( !KU( sign(<'commit', ~o, pk(x)>, ~bk) ) @ #vk.5 )
+        case c_sign
+        solve( !KU( ~bk ) @ #vk.11 )
+          case QuantumBreak
+          solve( !KU( sign(<'spend', ~o, m>, x) ) @ #vk.11 )
+            case OwnerSpend
+            solve( !KU( ~o ) @ #vk.6 )
+              case Coin
+              solve( !KU( ~m ) @ #vk.11 )
+                case OwnerSpend
+                solve( !KU( pk(~sk) ) @ #vk.11 )
+                  case Coin
+                  SOLVED // trace found
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.10.0
+Maude version 3.5.1 (unsupported)
+Git revision: cb62c305f8c8b8c1e664152aa33c95b7b8d5ef32, branch: master
+Compiled at: 2024-10-30 11:11:02.432289291 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: QProofStanding_NoCutoff.spthy
+
+  processing time: 1.66s
+  
+  owner_spend_can_be_accepted (exists-trace): verified (14 steps)
+  handed_over_spend_can_be_accepted (exists-trace): verified (13 steps)
+  accepted_spends_come_from_shadow_keys (all-traces): falsified - found trace (11 steps)
+  no_standing_from_a_fallen_bitcoin_key (all-traces): falsified - found trace (11 steps)
+
+==============================================================================

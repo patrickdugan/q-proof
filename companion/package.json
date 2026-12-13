@@ -1,0 +1,15 @@
+{
+  "name": "qproof-companion",
+  "private": true,
+  "type": "module",
+  "description": "Q-Proof companion app logic: the shadow key, commitments signed by any wallet's Sign Message, custody links and checks, with no Bitcoin keys. Framework-free, for the phone app's screens.",
+  "scripts": {
+    "test": "node --import ../core/node_modules/tsx/dist/loader.mjs --test test/*.test.ts",
+    "typecheck": "../core/node_modules/.bin/tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@scure/bip39": "1.6.0",
+    "bitcoinjs-lib": "^7.0.5",
+    "buffer": "^6.0.3"
+  }
+}

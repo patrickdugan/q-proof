@@ -1,0 +1,11 @@
+node_modules/
+cloud/dist/
+.DS_Store
+
+# TLC model-checker output
+docs/models/states/
+docs/models/*_TTrace_*
+
+# Each developer's own Apple team and bundle ID
+companion-ios/Local.xcconfig
+__pycache__/

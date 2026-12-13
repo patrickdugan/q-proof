@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: the bundle runs without Node globals
+ok 1 - the bundle runs without Node globals
+  ---
+  duration_ms: 0.879312
+  type: 'test'
+  ...
+# Subtest: key words round-trip, three to check, identity matches the core
+ok 2 - key words round-trip, three to check, identity matches the core
+  ---
+  duration_ms: 59.558797
+  type: 'test'
+  ...
+# Subtest: commit with a wallet signature, refusals, outputs by address type (signet)
+ok 3 - commit with a wallet signature, refusals, outputs by address type (signet)
+  ---
+  duration_ms: 948.148161
+  type: 'test'
+  ...
+# Subtest: commit a p2pkh coin, header 31 (signet)
+ok 4 - commit a p2pkh coin, header 31 (signet)
+  ---
+  duration_ms: 671.016354
+  type: 'test'
+  ...
+# Subtest: commit a p2pkh-uncompressed coin, header 27 (signet)
+ok 5 - commit a p2pkh-uncompressed coin, header 27 (signet)
+  ---
+  duration_ms: 639.295073
+  type: 'test'
+  ...
+# Subtest: commit a p2sh-p2wpkh coin, header 35 (signet)
+ok 6 - commit a p2sh-p2wpkh coin, header 35 (signet)
+  ---
+  duration_ms: 644.983658
+  type: 'test'
+  ...
+# Subtest: commit a p2sh-p2wpkh coin, header 31 (signet)
+ok 7 - commit a p2sh-p2wpkh coin, header 31 (signet)
+  ---
+  duration_ms: 625.020947
+  type: 'test'
+  ...
+# Subtest: a multisig behind a script address cannot be committed (signet)
+ok 8 - a multisig behind a script address cannot be committed (signet)
+  ---
+  duration_ms: 541.370193
+  type: 'test'
+  ...
+# Subtest: commit with a wallet signature, refusals, outputs by address type (mainnet)
+ok 9 - commit with a wallet signature, refusals, outputs by address type (mainnet)
+  ---
+  duration_ms: 819.138173
+  type: 'test'
+  ...
+# Subtest: commit a p2pkh coin, header 31 (mainnet)
+ok 10 - commit a p2pkh coin, header 31 (mainnet)
+  ---
+  duration_ms: 558.126825
+  type: 'test'
+  ...
+# Subtest: commit a p2pkh-uncompressed coin, header 27 (mainnet)
+ok 11 - commit a p2pkh-uncompressed coin, header 27 (mainnet)
+  ---
+  duration_ms: 583.112404
+  type: 'test'
+  ...
+# Subtest: commit a p2sh-p2wpkh coin, header 35 (mainnet)
+ok 12 - commit a p2sh-p2wpkh coin, header 35 (mainnet)
+  ---
+  duration_ms: 558.935364
+  type: 'test'
+  ...
+# Subtest: commit a p2sh-p2wpkh coin, header 31 (mainnet)
+ok 13 - commit a p2sh-p2wpkh coin, header 31 (mainnet)
+  ---
+  duration_ms: 547.948832
+  type: 'test'
+  ...
+# Subtest: a multisig behind a script address cannot be committed (mainnet)
+ok 14 - a multisig behind a script address cannot be committed (mainnet)
+  ---
+  duration_ms: 499.10693
+  type: 'test'
+  ...
+# Subtest: timestamps: two calendars, then a block
+ok 15 - timestamps: two calendars, then a block
+  ---
+  duration_ms: 3.655828
+  type: 'test'
+  ...
+# Subtest: signet: header-checked receipt, pass on by QR, the payee sees standing
+ok 16 - signet: header-checked receipt, pass on by QR, the payee sees standing
+  ---
+  duration_ms: 1723.344197
+  type: 'test'
+  ...
+# Subtest: mainnet: timestamps are not taken on trust
+ok 17 - mainnet: timestamps are not taken on trust
+  ---
+  duration_ms: 341.93857
+  type: 'test'
+  ...
+# Subtest: mainnet headers: checkpoint, rebuilt from block data, junk refused
+ok 18 - mainnet headers: checkpoint, rebuilt from block data, junk refused
+  ---
+  duration_ms: 1.64142
+  type: 'test'
+  ...
+# Subtest: a stored bundle is released again only for its own spend
+ok 19 - a stored bundle is released again only for its own spend
+  ---
+  duration_ms: 1.200349
+  type: 'test'
+  ...
+# Subtest: backup: sealed and opened per network and key
+ok 20 - backup: sealed and opened per network and key
+  ---
+  duration_ms: 44.482428
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10176.991079

@@ -1,0 +1,35 @@
+{
+  "canvas": [
+    2048,
+    1291
+  ],
+  "center": [
+    1024,
+    645.5
+  ],
+  "radius": [
+    135,
+    85.13200934579439
+  ],
+  "card_aspect_ratio": 1.585772508336421,
+  "color": "#8fff53",
+  "layers": [
+    {
+      "blur": 32,
+      "opacity": 0.6
+    },
+    {
+      "blur": 64,
+      "opacity": 0.6833333333
+    },
+    {
+      "blur": 128,
+      "opacity": 0.7666666667
+    },
+    {
+      "blur": 256,
+      "opacity": 0.85
+    }
+  ],
+  "method": "Four equal concentric orbs; Gaussian blur and source-over composition; the complete field is compressed vertically to the standard card aspect ratio, making the sources and their falloff elliptical. No offset sources or floor reflection."
+}

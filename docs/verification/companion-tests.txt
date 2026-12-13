@@ -1,0 +1,86 @@
+
+> test
+> node --import ../core/node_modules/tsx/dist/loader.mjs --test test/*.test.ts
+
+TAP version 13
+# Subtest: A: a shadow key round-trips through its 24 recovery words
+ok 1 - A: a shadow key round-trips through its 24 recovery words
+  ---
+  duration_ms: 5.13361
+  type: 'test'
+  ...
+# Subtest: B: commit a coin with any wallet's Sign Message, no Bitcoin key in the app (signet)
+ok 2 - B: commit a coin with any wallet's Sign Message, no Bitcoin key in the app (signet)
+  ---
+  duration_ms: 398.857241
+  type: 'test'
+  ...
+# Subtest: B: commit a coin with any wallet's Sign Message, no Bitcoin key in the app (mainnet)
+ok 3 - B: commit a coin with any wallet's Sign Message, no Bitcoin key in the app (mainnet)
+  ---
+  duration_ms: 289.048195
+  type: 'test'
+  ...
+# Subtest: B: refuses outputs that are not single-key
+ok 4 - B: refuses outputs that are not single-key
+  ---
+  duration_ms: 2.926591
+  type: 'test'
+  ...
+# Subtest: B: commit a p2pkh coin with Sign Message (header 31)
+ok 5 - B: commit a p2pkh coin with Sign Message (header 31)
+  ---
+  duration_ms: 187.945937
+  type: 'test'
+  ...
+# Subtest: B: commit a p2pkh-uncompressed coin with Sign Message (header 27)
+ok 6 - B: commit a p2pkh-uncompressed coin with Sign Message (header 27)
+  ---
+  duration_ms: 185.614446
+  type: 'test'
+  ...
+# Subtest: B: commit a p2sh-p2wpkh coin with Sign Message (header 35)
+ok 7 - B: commit a p2sh-p2wpkh coin with Sign Message (header 35)
+  ---
+  duration_ms: 185.567065
+  type: 'test'
+  ...
+# Subtest: B: commit a p2sh-p2wpkh coin with Sign Message (header 31)
+ok 8 - B: commit a p2sh-p2wpkh coin with Sign Message (header 31)
+  ---
+  duration_ms: 193.108799
+  type: 'test'
+  ...
+# Subtest: B: a P2SH coin that wraps a multisig cannot be committed with one key
+ok 9 - B: a P2SH coin that wraps a multisig cannot be committed with one key
+  ---
+  duration_ms: 186.673996
+  type: 'test'
+  ...
+# Subtest: C and D: commit, timestamp, pay on; the payee sees standing
+ok 10 - C and D: commit, timestamp, pay on; the payee sees standing
+  ---
+  duration_ms: 471.848947
+  type: 'test'
+  ...
+# Subtest: QR transport detects a misread part
+ok 11 - QR transport detects a misread part
+  ---
+  duration_ms: 0.55673
+  type: 'test'
+  ...
+# Subtest: QR parts survive text whose base64 contains slashes; bad headers and conflicting duplicates are refused
+ok 12 - QR parts survive text whose base64 contains slashes; bad headers and conflicting duplicates are refused
+  ---
+  duration_ms: 0.354303
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2435.49031

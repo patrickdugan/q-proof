@@ -1,0 +1,19 @@
+
+> model
+> python3 sim/model.py
+
+CORE (core/src): 1262080 scenarios; violations P1=0, P2=0, P3=0, P4=0, P5=0, P6=0, P7=0; split views (informational) 8500
+  first views counterexample: {'owner_made': 0, 'owner_stamped': True, 'second': None, 'c': 0, 'attacker_made': 1, 'attacker_stamped': True, 'hint': None, 'complete': False, 'cutoff': 2, 'confirmed': True, 'flood': False, 'checkable': True, 'funded': 0} -> {'A': True, 'H': True}
+WEAKER (without the guards): 1262080 scenarios; violations P1=5040, P2=19460, P3=0, P4=0, P5=0, P6=5040, P7=7682; split views (informational) 28436
+  first P1 counterexample: {'owner_made': 0, 'owner_stamped': True, 'second': None, 'c': 1, 'attacker_made': 1, 'attacker_stamped': True, 'hint': None, 'complete': True, 'cutoff': None, 'confirmed': True, 'flood': False, 'checkable': False, 'funded': 0} -> {'A': True, 'H': False}
+  first P2 counterexample: {'owner_made': 0, 'owner_stamped': True, 'second': None, 'c': 0, 'attacker_made': 1, 'attacker_stamped': True, 'hint': None, 'complete': True, 'cutoff': None, 'confirmed': True, 'flood': True, 'checkable': True, 'funded': 0} -> {'A': True, 'H': True}
+  first P6 counterexample: {'owner_made': 0, 'owner_stamped': True, 'second': None, 'c': 1, 'attacker_made': 1, 'attacker_stamped': True, 'hint': None, 'complete': True, 'cutoff': None, 'confirmed': True, 'flood': False, 'checkable': False, 'funded': 0} -> {'A': True, 'H': False}
+  first P7 counterexample: {'owner_made': None, 'owner_stamped': False, 'second': None, 'c': 0, 'attacker_made': 0, 'attacker_stamped': True, 'hint': None, 'complete': True, 'cutoff': 1, 'confirmed': True, 'flood': False, 'checkable': True, 'funded': 3} -> {'A': True}
+  first views counterexample: {'owner_made': 0, 'owner_stamped': True, 'second': None, 'c': 0, 'attacker_made': 1, 'attacker_stamped': True, 'hint': None, 'complete': True, 'cutoff': None, 'confirmed': True, 'flood': True, 'checkable': True, 'funded': 0} -> {'A': True, 'H': True}
+NAIVE: 1262080 scenarios; violations P1=179200, P2=1230848, P3=0, P4=630784, P5=0, P6=193536, P7=236544; split views (informational) 1230848
+  first P1 counterexample: {'owner_made': 0, 'owner_stamped': True, 'second': None, 'c': 1, 'attacker_made': 1, 'attacker_stamped': True, 'hint': None, 'complete': True, 'cutoff': None, 'confirmed': True, 'flood': False, 'checkable': True, 'funded': 0} -> {'A': True, 'H': True}
+  first P2 counterexample: {'owner_made': 0, 'owner_stamped': True, 'second': None, 'c': 0, 'attacker_made': 0, 'attacker_stamped': True, 'hint': None, 'complete': True, 'cutoff': None, 'confirmed': True, 'flood': False, 'checkable': True, 'funded': 0} -> {'A': True, 'H': True}
+  first P4 counterexample: {'owner_made': None, 'owner_stamped': False, 'second': None, 'c': 0, 'attacker_made': 0, 'attacker_stamped': True, 'hint': None, 'complete': True, 'cutoff': None, 'confirmed': False, 'flood': False, 'checkable': True, 'funded': 0} -> {'A': True}
+  first P6 counterexample: {'owner_made': 0, 'owner_stamped': True, 'second': None, 'c': 1, 'attacker_made': 1, 'attacker_stamped': True, 'hint': None, 'complete': True, 'cutoff': None, 'confirmed': True, 'flood': False, 'checkable': True, 'funded': 0} -> {'A': True, 'H': True}
+  first P7 counterexample: {'owner_made': None, 'owner_stamped': False, 'second': None, 'c': 0, 'attacker_made': 0, 'attacker_stamped': True, 'hint': None, 'complete': True, 'cutoff': 0, 'confirmed': True, 'flood': False, 'checkable': True, 'funded': 3} -> {'A': True}
+  first views counterexample: {'owner_made': 0, 'owner_stamped': True, 'second': None, 'c': 0, 'attacker_made': 0, 'attacker_stamped': True, 'hint': None, 'complete': True, 'cutoff': None, 'confirmed': True, 'flood': False, 'checkable': True, 'funded': 0} -> {'A': True, 'H': True}

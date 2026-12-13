@@ -1,0 +1,5 @@
+// Signing for your own iPhone. Copy Local.xcconfig.example to Local.xcconfig (it stays out of git), put in your
+// Apple team ID and a bundle ID of your own, then run xcodegen again. Apple lets only one team use each bundle ID.
+QPROOF_BUNDLE_ID = app.qproof.ios
+DEVELOPMENT_TEAM =
+#include? "Local.xcconfig"
