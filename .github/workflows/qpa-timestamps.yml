@@ -1,0 +1,57 @@
+name: QPA-05 timestamp audit
+on:
+  push:
+    branches: [research/qpa-05-timestamp]
+  pull_request:
+    paths:
+      - 'core/formal/Timestamp.lean'
+      - 'core/formal/TIMESTAMP-AUDIT.md'
+      - 'core/src/ots.ts'
+      - 'core/src/anchor.ts'
+      - 'core/test/qpa-timestamps.test.ts'
+      - 'companion-ios/engine/**'
+      - '.github/workflows/qpa-timestamps.yml'
+permissions:
+  contents: read
+jobs:
+  timestamps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check synchronized source and manifest
+        run: |
+          set -euo pipefail
+          for f in ots.ts anchor.ts; do cmp "core/src/$f" "app/blue_modules/qproof/core/$f"; done
+          node --input-type=module -e "import {readFileSync as r} from 'node:fs'; import {createHash} from 'node:crypto'; const m=JSON.parse(r('app/blue_modules/qproof/core/MANIFEST.json','utf8')); for(const f of ['ots.ts','anchor.ts'])if(createHash('sha256').update(r('core/src/'+f)).digest('hex')!==m[f])process.exit(1);"
+      - name: Check pinned Lean timestamp contracts
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          export PATH="$RUNNER_TEMP/lean-4.19.0-linux/bin:$PATH"
+          lean --version
+          if grep -nE '\b(sorry|admit|axiom)\b' core/formal/Timestamp.lean; then exit 1; fi
+          lean core/formal/Timestamp.lean | tee "$RUNNER_TEMP/Timestamp.log"
+          if grep -Ei 'sorryAx|declaration uses.*sorry' "$RUNNER_TEMP/Timestamp.log"; then exit 1; fi
+      - name: Install lockfile dependencies
+        run: |
+          set -euo pipefail
+          node --version
+          for pkg in core cloud companion companion-ios/engine; do
+            (cd "$pkg" && npm ci --ignore-scripts)
+          done
+      - name: Core native suite and typecheck
+        working-directory: core
+        run: |
+          set -euo pipefail
+          npm test
+          npm run typecheck
+      - name: Rebuild shared engine and exercise companion integration
+        run: |
+          set -euo pipefail
+          (cd companion-ios/engine && npm run build)
+          (cd core && node --import tsx --test ../companion-ios/engine/test/engine.test.ts)

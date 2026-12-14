@@ -1,6 +1,6 @@
 {
   "address-types.ts": "d92d39e88b4923c2c44ac5d264d10dca0f78e8600dc8c0392a31e13be18f1312",
-  "anchor.ts": "86225ecdc7be1bfe2e9c60f5b67478202658e80870b6e265056e69cc9fc92c81",
+  "anchor.ts": "7c0a3d3ba9612e5b4756c21b0bfd0d35d650474dccde8eece016e4f3e3fc3fd6",
   "canonical.ts": "b5b429524e58fff934cc0345c9b44112073007b4652a45894c0ee979494fecad",
   "custody.ts": "e7feff0eced507dffb9c21ccdffaaa1867d26c1b117611cb983f0eefff9eed95",
   "ecc.ts": "4820346fb55dad18a49bf1bddd193b4e0b66577b89b8dba6bdfbee2b05194e2d",
@@ -8,7 +8,7 @@
   "headers.ts": "bcaa140623dd2e2a4d8a09472d2c4b30606c1140fe17e1539b89b8fdae757c5a",
   "index.ts": "61129ee7d00dbcaa755ef1edb6d03254735b2f69f415929f40edb56f3a8c0a79",
   "network.ts": "e35bd330559ebf33404ed3455955d738268389e8bbcd3c1857d3e50b183bf2f3",
-  "ots.ts": "e75ff060ebfc6fbaa2e61eccb3dda7b790194680dce2e0f428029ee35b1cc15f",
+  "ots.ts": "a11b2a6f45e76fd311d4bbb12ee8e08f3ff1d9cd50323819f133ddac66c97b95",
   "policy.ts": "303a145207641bfc7607bd51213ac7ac0d6c688f83694a8c6308711b82f2745d",
   "receipt.ts": "ef18089ac365ae049c0962f228dcf4a225cc54dedd0e9f21b01b8c67e786bfb2",
   "registry.ts": "ab0e495a2cd5c0d2269590f809ab3bd2fafd06af25bf434f550aad5a7bec7298",
