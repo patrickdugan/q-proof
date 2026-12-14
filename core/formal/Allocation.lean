@@ -10,7 +10,7 @@ def allocate : List Nat → Nat → List Nat
   | [], _ => []
   | v :: vs, t => min v t :: allocate vs (t - min v t)
 
-def grant (v prefix total : Nat) : Nat := min v (total - prefix)
+def grant (v preceding total : Nat) : Nat := min v (total - preceding)
 
 theorem grant_bound (v p t : Nat) : grant v p t ≤ v := by
   exact Nat.min_le_left _ _
