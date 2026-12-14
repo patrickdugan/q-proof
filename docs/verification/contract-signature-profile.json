@@ -1,0 +1,39 @@
+{
+  "checks": 60,
+  "limits": [
+    "one host, five messages per scheme, process startup included",
+    "no production key material",
+    "no upstream interoperability or algorithm policy change"
+  ],
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+  "rows": [
+    {
+      "algorithm": "SLH-DSA-SHA2-128f",
+      "checks": 20,
+      "public_der_bytes": 50,
+      "repetitions": 5,
+      "sign_median_ms": 19.089,
+      "signature_bytes": 17088,
+      "verify_median_ms": 5.46
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-128s",
+      "checks": 20,
+      "public_der_bytes": 50,
+      "repetitions": 5,
+      "sign_median_ms": 312.806,
+      "signature_bytes": 7856,
+      "verify_median_ms": 5.978
+    },
+    {
+      "algorithm": "ML-DSA-65",
+      "checks": 20,
+      "public_der_bytes": 1974,
+      "repetitions": 5,
+      "sign_median_ms": 5.383,
+      "signature_bytes": 3309,
+      "verify_median_ms": 4.557
+    }
+  ],
+  "status": "SYNTHETIC_PROFILE_PASS"
+}
