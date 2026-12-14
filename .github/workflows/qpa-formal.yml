@@ -1,0 +1,36 @@
+name: Independent formal core audit
+on:
+  push:
+    branches: [research/qpa-02-formal-core]
+  pull_request:
+    paths:
+      - 'core/formal/**'
+      - '.github/workflows/qpa-formal.yml'
+permissions:
+  contents: read
+jobs:
+  formal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install pinned Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Check declarations
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version
+          for f in core/formal/Standing.lean core/formal/Allocation.lean; do
+            if grep -nE '\b(sorry|admit|axiom)\b' "$f"; then exit 1; fi
+            lean "$f" | tee "$RUNNER_TEMP/$(basename "$f").log"
+            if grep -Ei 'sorryAx|declaration uses.*sorry' "$RUNNER_TEMP/$(basename "$f").log"; then exit 1; fi
+          done
+      - name: Replay pinned allocation
+        run: node core/formal/allocate-replay.mjs
