@@ -1,19 +1,19 @@
 # Independent verification: standing and fan-out (QPA-02)
 
-**Status: bounded arithmetic replay PASS; Lean and native suite pending.**
+**Status: 12 Lean declarations kernel-checked; standalone arithmetic replay PASS; full upstream cryptographic/native suite pending.**
 
 This directory is an upstream-oriented contribution for Q-Proof, with no dependency on QproofVM or a different protocol. The source is pinned to `a87198d203ce30a7cd6c1361e1fa200554266688`. The existing production implementation and wire formats are unchanged. This is an incremental review, not a security certification.
 
 ## Formal contracts
 
-* Standing.lean: five candidate declarations for common-view uniqueness, exclusion by cutoff, earlier rival, unchecked rival, and late funding. Valid and unchecked anchors are abstract predicates. This is a necessary-condition mainnet model, not a proof of signatures, timestamps, evidence completeness or TypeScript refinement.
-* Allocation.lean: seven candidate declarations for the natural-number fan-out algorithm, length, conservation, capacity and monotonicity via a prefix grant, prefix decomposition and a fee bound. The arithmetic correspondence assumes nonnegative integers and sums within Bitcoin's monetary bound. No global multi-link accounting theorem is asserted.
+* Standing.lean: five kernel-checked declarations for common-view uniqueness, exclusion by cutoff, earlier rival, unchecked rival, and late funding. Valid and unchecked anchors are abstract predicates. This is a necessary-condition mainnet model, not a proof of signatures, timestamps, evidence completeness or TypeScript refinement.
+* Allocation.lean: seven kernel-checked declarations for the natural-number fan-out algorithm, length, conservation, capacity and monotonicity via a prefix grant, prefix decomposition and a fee bound. The arithmetic correspondence assumes nonnegative integers and sums within Bitcoin's monetary bound. No global multi-link accounting theorem is asserted.
 
-The first file is adapted from the earlier independent [QPA-01 work](https://github.com/patrickdugan/QproofVM/tree/4e2eaff0cacfb7e7c8a56b3e675f33bbebf66f3a/research/qproof-upstream-audit-01). Its 6,728 synthetic standing source-body/oracle comparisons passed. The two Lean files have not been compiled in the authoring environment (Lean absent, github.com DNS resolution unavailable). The new workflow installs a checksum-pinned Lean 4.19.0 and prints the axiom dependencies; CI status must be checked before treating any declaration as kernel-verified.
+The first file is adapted from the earlier independent [QPA-01 work](https://github.com/patrickdugan/QproofVM/tree/4e2eaff0cacfb7e7c8a56b3e675f33bbebf66f3a/research/qproof-upstream-audit-01). Its 6,728 synthetic standing source-body/oracle comparisons passed. The first CI attempt failed on a reserved Lean identifier (`prefix`); renaming it to `preceding` preserved every statement. Push [run 49273371112](https://github.com/patrickdugan/q-proof/actions/runs/49273371112) and PR [run 49273379569](https://github.com/patrickdugan/q-proof/actions/runs/49273379569) passed at commit `68eea2a85afd8bcdb85455ab38edeb3dd70b663a`. The push job log independently confirms Lean 4.19.0 (6caaee842e94), 12/12 declarations, only `propext` and `Quot.sound` in the union of printed axiom dependencies, and no `sorryAx`.
 
 ## Independent allocation replay
 
-The replay reads the exact pinned custody.ts Git blob, extracts the pure allocate function, removes only its TypeScript signature, and compares with an independent prefix-sum formula. The audit function ran in an isolated JavaScript runtime against the fetched source. Its standalone Node wrapper is committed but not yet independently run there.
+The replay reads the exact pinned custody.ts Git blob, extracts the pure allocate function, removes only its TypeScript signature, and compares with an independent prefix-sum formula. The audit function ran in an isolated JavaScript runtime against the fetched source. The standalone Node wrapper also passed in the cited push CI run, including the original Git blob check and every count below.
 
 | Check | Count |
 |---|---:|
