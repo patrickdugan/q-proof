@@ -1,0 +1,95 @@
+name: QPA-09 independent theorem integration
+on:
+  push:
+    branches: [research/qpa-09-theorem-audit]
+  pull_request:
+    paths:
+      - 'core/formal/THEOREM-AUDIT.md'
+      - 'core/formal/CLAIM-LEDGER.json'
+      - 'core/formal/Security.lean'
+      - 'core/test/qpa-theorems.test.ts'
+      - '.github/workflows/qpa-integration.yml'
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check locked blobs, source mirrors and claim references
+        run: node core/formal/verify-ledger.mjs
+      - name: Check every Lean declaration with axiom inventory
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          export PATH="$RUNNER_TEMP/lean-4.19.0-linux/bin:$PATH"
+          lean --version
+          for f in core/formal/*.lean; do
+            if grep -nE '\b(sorry|admit|axiom)\b' "$f"; then exit 1; fi
+            lean "$f" | tee "$RUNNER_TEMP/$(basename "$f").log"
+            if grep -Ei 'sorryAx|declaration uses.*sorry' "$RUNNER_TEMP/$(basename "$f").log"; then exit 1; fi
+          done
+      - name: Replay pinned arithmetic and canonical controls
+        run: |
+          set -euo pipefail
+          cp core/src/custody.ts "$RUNNER_TEMP/custody.ts"
+          trap 'cp "$RUNNER_TEMP/custody.ts" core/src/custody.ts' EXIT
+          git show a87198d203ce30a7cd6c1361e1fa200554266688:core/src/custody.ts > core/src/custody.ts
+          node core/formal/allocate-replay.mjs
+          cp "$RUNNER_TEMP/custody.ts" core/src/custody.ts
+          node core/formal/canonical-replay.mjs
+      - name: Install checksum-pinned Bitcoin Core
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://bitcoincore.org/bin/bitcoin-core-31.3/bitcoin-31.3-x86_64-linux-gnu.tar.gz -o "$RUNNER_TEMP/core.tar.gz"
+          echo "864a06a5106e437a1b87b3c048cd7f14ee6140555262aae9d0e9e3b7bea87568  $RUNNER_TEMP/core.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/core.tar.gz" -C "$RUNNER_TEMP" bitcoin-31.3/bin/bitcoind bitcoin-31.3/bin/bitcoin-cli
+          "$RUNNER_TEMP/bitcoin-31.3/bin/bitcoind" --version
+          echo "QPA_BITCOIND=$RUNNER_TEMP/bitcoin-31.3/bin/bitcoind" >> "$GITHUB_ENV"
+          echo "QPA_BITCOIN_CLI=$RUNNER_TEMP/bitcoin-31.3/bin/bitcoin-cli" >> "$GITHUB_ENV"
+      - name: Install locked dependencies
+        run: |
+          set -euo pipefail
+          node --version
+          for pkg in core cloud companion companion-ios/engine; do (cd "$pkg" && npm ci --ignore-scripts); done
+      - name: Replay original root-standing boundary controls
+        run: |
+          set -euo pipefail
+          cp core/src/standing.ts "$RUNNER_TEMP/standing.ts"
+          trap 'cp "$RUNNER_TEMP/standing.ts" core/src/standing.ts' EXIT
+          git show a87198d203ce30a7cd6c1361e1fa200554266688:core/src/standing.ts > core/src/standing.ts
+          test "$(git hash-object core/src/standing.ts)" = c5afff164c19b7d31d60a41fa67de8e7ad246c8d
+          (cd core && QPA_EXPECT_BASELINE=1 node --import tsx --test test/qpa-theorems.test.ts)
+      - name: Integrated core suite and TypeScript
+        working-directory: core
+        run: |
+          set -euo pipefail
+          test -x "$QPA_BITCOIND" && test -x "$QPA_BITCOIN_CLI"
+          npm test
+          npm run typecheck
+      - name: Companion and shared engine tests
+        run: |
+          set -euo pipefail
+          (cd companion && npm test && npm run typecheck)
+          (cd companion-ios/engine && npm run build)
+          (cd core && node --import tsx --test ../companion-ios/engine/test/engine.test.ts)
+      - name: Cloud and explorer build and cloud qualification
+        run: |
+          set -euo pipefail
+          (cd cloud && npm run build)
+          (cd explorer && npm run build)
+          (cd cloud && npm test && npm run typecheck)
+      - name: Bounded model and real-code seeded simulation
+        working-directory: core
+        run: |
+          set -euo pipefail
+          npm run model
+          npm run sim -- 128 9
+      - name: Recheck source lock after all temporary baseline swaps
+        run: node core/formal/verify-ledger.mjs
