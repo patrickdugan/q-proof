@@ -14,7 +14,8 @@ const h256=(x:Uint8Array)=>H(H(x));
 const display=(x:Uint8Array)=>Buffer.from(x).reverse().toString('hex');
 const internal=(s:string)=>Buffer.from(s,'hex').reverse();
 function branchFor(txids:string[],position:number) {
-  let level=txids.map(internal),i=position;
+  let level:Buffer[]=txids.map(internal);
+  let i=position;
   const branch:string[]=[];
   while(level.length>1){
     branch.push(display(level[i^1]??level[i]));
