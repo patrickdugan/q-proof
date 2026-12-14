@@ -1,6 +1,6 @@
 # QPA-05: independently review timestamp paths, eligibility and historical cutoffs
 
-**Status: source review and proposed patch complete; CI gates pending.** Baseline: `a87198d203ce30a7cd6c1361e1fa200554266688`. Prior QPA-04's receipt tests and six Lean declarations passed. This branch remains directly based on upstream. All test keys, receipts and chain views are synthetic; no mainnet operations or real coins.
+**Status: PASS. Eight Lean declarations, 57 core tests, 20 rebuilt companion-engine tests, source mirror/hash checks and TypeScript passed.** Baseline: `a87198d203ce30a7cd6c1361e1fa200554266688`. Prior QPA-04's receipt tests and six Lean declarations passed. This branch remains directly based on upstream. All test keys, receipts and chain views are synthetic; no mainnet operations or real coins.
 
 ## Findings and changes
 
@@ -28,7 +28,7 @@ The proof-evaluation contract is conditional on a consistent chain view. A calle
 
 ## Independent native verification
 
-The new tests construct detached OpenTimestamps bytes with a separate writer and evaluate branches with Node/OpenSSL SHA-256. They check the actual TypeScript parser, path evaluator and pruning code. Planned counts (actual CI logs are authoritative):
+The new tests construct detached OpenTimestamps bytes with a separate writer and evaluate branches with Node/OpenSSL SHA-256. They check the actual TypeScript parser, path evaluator and pruning code. Executed counts from the successful push CI:
 
 | Check | Cases |
 |---|---:|
@@ -36,7 +36,7 @@ The new tests construct detached OpenTimestamps bytes with a separate writer and
 | Parsed leaves and native path comparisons | 640 |
 | Root-specific pruning round trips | 640 |
 | Exhaustive fixed-view eligibility/unknown oracle | 4,500 |
-| Malformed/truncated proofs | All proper prefixes of a fixture, plus 13 other boundaries |
+| Malformed/truncated proofs | 80 truncated prefixes plus 13 other boundaries |
 | Invalid tip and depth cases | 11 |
 | Same-height duplicate branch ordering | Both orders |
 | Changed/missing header roots | Tested in synthetic fixed views |
@@ -45,7 +45,7 @@ The engine integration extends the existing end-to-end signet-format fixture in 
 
 ## Formal scope
 
-`Timestamp.lean` contains eight candidate theorems: composition of abstract path evaluation, exclusion of future or insufficiently confirmed observations, uniqueness of the earliest height, eligibility after pruning the selected observation, exclusion under a mismatched root, rejection of an orphaned root under a changed view, and the conditional historical cutoff theorem. SHA-256 is an abstract function parameter. The last theorem takes the temporal-binding and historical-prefix assumptions explicitly. These are contract lemmas; parser refinement, actual hash hardness, byte encoding and Bitcoin consensus validation remain outside their proofs.
+`Timestamp.lean` contains eight kernel-checked theorems: composition of abstract path evaluation, exclusion of future or insufficiently confirmed observations, uniqueness of the earliest height, eligibility after pruning the selected observation, exclusion under a mismatched root, rejection of an orphaned root under a changed view, and the conditional historical cutoff theorem. SHA-256 is an abstract function parameter. The last theorem takes the temporal-binding and historical-prefix assumptions explicitly. These are contract lemmas; parser refinement, actual hash hardness, byte encoding and Bitcoin consensus validation remain outside their proofs.
 
 ## Reproduce
 
@@ -58,4 +58,4 @@ The engine integration extends the existing end-to-end signet-format fixture in 
 lean core/formal/Timestamp.lean
 ```
 
-CI checks the synchronized app source and manifest, runs the suites and rebuilds the engine in a disposable checkout. Generated bundle changes are not committed in this research PR. Pin the exact checked commit and record all failed as well as successful gates. No upstream notification, merge or deployment is implied.
+CI checks the synchronized app source and manifest, runs the suites and rebuilds the engine in a disposable checkout. Generated bundle changes are not committed in this research PR. The independently inspected [push run 49287426549](https://github.com/patrickdugan/q-proof/actions/runs/49287426549), job 151645711677, passed at `e59e5f8e8d6262c03eb395c9959994c1e808af3a`. All eight Lean declarations compiled under 4.19.0; four have no axiom dependencies, two report `propext`, and two report `propext` and `Quot.sound`; no `sorryAx`. The core suite passed 57/57, including all 4,500 eligibility comparisons (1,788 positive and 2,544 with unresolved earlier evidence, possibly overlapping), 640 path/pruning comparisons and malformed-proof checks. All 20 rebuilt companion-engine tests and TypeScript checks passed. Source mirror and SHA-256 manifest checks passed. No upstream notification, merge or deployment is implied.
