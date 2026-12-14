@@ -38,6 +38,9 @@ jobs:
           if grep -nE '\b(sorry|admit|axiom)\b' core/formal/Context.lean; then exit 1; fi
           lean core/formal/Context.lean | tee "$RUNNER_TEMP/Context.log"
           if grep -Ei 'sorryAx|declaration uses.*sorry' "$RUNNER_TEMP/Context.log"; then exit 1; fi
+      - name: Install legacy compatibility fixture dependencies
+        working-directory: cloud
+        run: npm ci --ignore-scripts
       - name: Native core suite and typecheck
         working-directory: core
         run: |
