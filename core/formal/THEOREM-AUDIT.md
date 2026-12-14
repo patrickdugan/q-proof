@@ -1,6 +1,6 @@
 # QPA-09: independent theorem and integration audit
 
-**Status: consolidated candidate, verification running.** This is an independent contributor-fork review of Q-Proof at upstream `a87198d203ce30a7cd6c1361e1fa200554266688` (CORE.md blob `97c7ad7f950970f1213c2d8084881aeb6ad98f06`). Upstream `6ba3979066d9c4773f98c1cbf34d3df65dbbedb6` was compared: its only changed file is ANNOUNCEMENT.md. Keep the original source pin for reproducibility; reassess any later upstream code changes before submission.
+**Status: PASS. All integrated CI gates completed successfully.** This is an independent contributor-fork review of Q-Proof at upstream `a87198d203ce30a7cd6c1361e1fa200554266688` (CORE.md blob `97c7ad7f950970f1213c2d8084881aeb6ad98f06`). Upstream `6ba3979066d9c4773f98c1cbf34d3df65dbbedb6` was compared: its only changed file is ANNOUNCEMENT.md. Keep the original source pin for reproducibility; reassess any later upstream code changes before submission.
 
 ## Evidence and classification
 
@@ -43,7 +43,7 @@
 
 **THM 3.** A positive grant requires a positive contributing input. On a finite rank-decreasing proof graph, if every positive non-root node has a positively standing predecessor reached via an authenticated, correctly addressed and confirmed link, there is an authenticated positive path to an eligible root. This is a conditional graph induction. The local-step hypothesis remains a refinement obligation on the actual evaluator. The mixed-root fixture demonstrates why every root in a report need not stand when an output is partial. Whole-transaction accounting, conflicts across views and exact contribution attribution require further work (QPA-07).
 
-The new Security.lean has ten candidate declarations for these contracts, including a concrete two-view counterexample to global uniqueness. The actual root decision adds the presented receipt to the source answer. Two calls with an empty base answer can each accept a different signed root when the cutoff is later than both anchors; a shared effective universe rejects the later key. The counterexample is a local-view limitation already anticipated by upstream's threat model. It does not show a post-compromise takeover under a safe historical cutoff.
+The new Security.lean has ten kernel-checked declarations for these contracts, including a concrete two-view counterexample to global uniqueness. The actual root decision adds the presented receipt to the source answer. Two calls with an empty base answer can each accept a different signed root when the cutoff is later than both anchors; a shared effective universe rejects the later key. The counterexample is a local-view limitation already anticipated by upstream's threat model. It does not show a post-compromise takeover under a safe historical cutoff.
 
 ## New direct-boundary patch
 
@@ -60,3 +60,65 @@ The unified workflow checks all nine Lean source files with Lean 4.19.0, the int
 ## Qualification limits
 
 A theorem map and abstract lemmas do not prove a real wallet's safety. External primitives, complete parser/implementation refinement, consistent chain/evidence snapshots, persistent cutoff and registry checkpoint policy, full mainnet contextual header validation, OS-level backup/storage, infrastructure privacy, official OTS interoperability and application/real-device qualification remain open. The integrated branch is a proposed review packet; acceptance and upstream release policy remain maintainer decisions.
+
+## Executed qualification
+
+The first [push run 49312264464](https://github.com/patrickdugan/q-proof/actions/runs/49312264464) exposed two unclosed reflexive inequality goals in the new concrete two-view witness. The fix closes them using Nat.le_refl without changing statements. The corrected commit `2cf411845173c068b21cf6980cd51ed5f8be5bd1` was exercised by [push run 49312418609](https://github.com/patrickdugan/q-proof/actions/runs/49312418609), job 151733257903. The observed step results are:
+
+| Gate | Conclusion |
+|---|---|
+| Set up job | success |
+| Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 | success |
+| Check locked blobs, source mirrors and claim references | success |
+| Check every Lean declaration with axiom inventory | success |
+| Replay pinned arithmetic and canonical controls | success |
+| Install checksum-pinned Bitcoin Core | success |
+| Install locked dependencies | success |
+| Replay original root-standing boundary controls | success |
+| Integrated core suite and TypeScript | success |
+| Companion and shared engine tests | success |
+| Cloud and explorer build and cloud qualification | success |
+| Bounded model and real-code seeded simulation | success |
+| Recheck source lock after all temporary baseline swaps | success |
+| Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 | success |
+| Complete job | success |
+
+The initial lock check verified 47 carried source blobs against their original Git commits, 16 synchronized core/app source files, all 26 claim identifiers, nine Lean files, 66 declarations and 52 claim-to-declaration references. The corrected run passed the complete Lean check, including the no-sorryAx gate, as well as the original root-boundary controls, integrated core suite with the native regtest fixture, companion and rebuilt engine suites, cloud tests and asset builds. The model/simulation and final lock check passed as well.
+
+Selected completed-run log evidence:
+
+```text
+{"lockedBlobs":47,"sourceMirrorFiles":16,"claims":26,"conditional":17,"bounded":9,"leanFiles":9,"declarations":66,"claimDeclarationReferences":52}
+"oracleChecks": 48853,
+"validEncodingComparisons": 2853,
+# {"baseline":true,"policyCases":4,"fundingCases":3,"evidenceCases":1,"defaultBudgetCases":1}
+# {"sameSourceDifferentEffectiveView":2,"sharedUniverseUnique":true,"cutoff":true,"completeIgnored":true,"floodDenial":true}
+# tests 3
+# pass 3
+# fail 0
+# skipped 0
+# {"nativeChain":"regtest","workChecks":7,"positiveSPV":4,"orphanSPV":2,"orphanCoreProofRejections":2,"oldHeight":102,"newHeight":102}
+# {"baseline":false,"policyCases":4,"fundingCases":3,"evidenceCases":1,"defaultBudgetCases":1}
+# {"sameSourceDifferentEffectiveView":2,"sharedUniverseUnique":true,"cutoff":true,"completeIgnored":true,"floodDenial":true}
+# tests 79
+# pass 79
+# fail 0
+# skipped 0
+# tests 13
+# pass 13
+# fail 0
+# skipped 0
+# tests 20
+# pass 20
+# fail 0
+# skipped 0
+# tests 26
+# pass 26
+# fail 0
+# skipped 0
+CORE (core/src): 1262080 scenarios; violations P1=0, P2=0, P3=0, P4=0, P5=0, P6=0, P7=0; split views (informational) 8500
+WEAKER (without the guards): 1262080 scenarios; violations P1=5040, P2=19460, P3=0, P4=0, P5=0, P6=5040, P7=7682; split views (informational) 28436
+NAIVE: 1262080 scenarios; violations P1=179200, P2=1230848, P3=0, P4=630784, P5=0, P6=193536, P7=236544; split views (informational) 1230848
+"failures": 0
+{"lockedBlobs":47,"sourceMirrorFiles":16,"claims":26,"conditional":17,"bounded":9,"leanFiles":9,"declarations":66,"claimDeclarationReferences":52}
+```
