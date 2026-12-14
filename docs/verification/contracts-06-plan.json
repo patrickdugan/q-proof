@@ -1,0 +1,88 @@
+{
+  "campaign": "QPROOF-CONTRACTS-06",
+  "repository": "https://github.com/patrickdugan/q-proof",
+  "base_branch": "research/contract-lifecycle-01",
+  "base_commit": "d9d0d326aa3bffc178aed8c4a0c6d5b57b83f264",
+  "continuation_branch": "research/contract-evidence-06",
+  "related_commits": {
+    "p2tr_musig_standing": "d794dcdefbf56982780347143f05a8c0b4649f2e",
+    "dlc_standing": "1da038dc6fcc96ec8b82bff24a980bb57d4a9e55",
+    "taproot_standing_adjunct": "cf0de7edc4ae8804169efe32a9736470f56f128e"
+  },
+  "started_at_utc": "2026-12-14T21:28:26Z",
+  "budget_minutes": 150,
+  "hard_ceiling_minutes": 180,
+  "phases": [
+    {
+      "id": "phase-0",
+      "name": "Baseline reproduction",
+      "budget_minutes": 15,
+      "deliverables": [
+        "docs/verification/contracts-06-plan.json",
+        "docs/verification/contracts-06-baseline.json"
+      ]
+    },
+    {
+      "id": "phase-a",
+      "name": "Native TypeScript evidence library",
+      "budget_minutes": 45,
+      "deliverables": [
+        "core/src/contracts/types.ts",
+        "core/src/contracts/range.ts",
+        "core/src/contracts/codec.ts",
+        "core/src/contracts/index.ts",
+        "core/test/contracts-range.test.ts"
+      ]
+    },
+    {
+      "id": "phase-b",
+      "name": "Persistent evidence and checkpoint qualification",
+      "budget_minutes": 30,
+      "deliverables": [
+        "core/src/contracts/archive.ts",
+        "core/test/contracts-archive.test.ts",
+        "docs/verification/contracts-06-storage.json"
+      ]
+    },
+    {
+      "id": "phase-c",
+      "name": "Formal verification in Lean 4",
+      "budget_minutes": 25,
+      "deliverables": [
+        "docs/models/ContractLifecycle.lean",
+        "docs/verification/contracts-06-lean.json"
+      ]
+    },
+    {
+      "id": "phase-d",
+      "name": "General Bitcoin contract adapters",
+      "budget_minutes": 25,
+      "deliverables": [
+        "core/src/contracts/adapters/interface.ts",
+        "core/src/contracts/adapters/p2tr-musig.ts",
+        "core/src/contracts/adapters/dlc.ts",
+        "core/src/contracts/adapters/vault.ts",
+        "core/src/contracts/adapters/channel.ts",
+        "core/src/contracts/adapters/index.ts",
+        "core/test/contracts-adapters.test.ts"
+      ]
+    },
+    {
+      "id": "phase-e",
+      "name": "Final qualification and handoff",
+      "budget_minutes": 10,
+      "deliverables": [
+        "docs/CONTRACTS-06.md",
+        "docs/verification/contracts-06-interop-fixtures.json",
+        "docs/verification/contracts-06-receipt.json",
+        "docs/verification/contracts-06-sha256.txt"
+      ]
+    }
+  ],
+  "constraints": [
+    "No EspressoVM, QproofVM, BitVM, or external VM dependency",
+    "Opt-in modules under core/src/contracts/ only; core/src/index.ts and Type B/C formats unchanged",
+    "Preserve core/sim/contract_range_archive.py untouched as POSIX reference",
+    "Synthetic fixtures only; no mainnet operations, live funds, or committed secret keys"
+  ]
+}

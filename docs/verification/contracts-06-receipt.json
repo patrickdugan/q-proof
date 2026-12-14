@@ -1,0 +1,90 @@
+{
+  "campaign": "QPROOF-CONTRACTS-06",
+  "status": "QUALIFICATION_PASS",
+  "repository": "https://github.com/patrickdugan/q-proof",
+  "base_branch": "research/contract-lifecycle-01",
+  "base_commit": "d9d0d326aa3bffc178aed8c4a0c6d5b57b83f264",
+  "continuation_branch": "research/contract-evidence-06",
+  "environment": {
+    "os": "Windows x64",
+    "node": "v24.19.0",
+    "npm": "11.17.0",
+    "typescript": "7.0.2",
+    "tsx": "4.23.15",
+    "python": "3.12.10",
+    "openssl": "OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)",
+    "sqlite_python": "3.49.1",
+    "lean": "Lean (version 4.35.0)"
+  },
+  "core_typescript_tests": {
+    "typecheck_exit_code": 0,
+    "default_alg_openssl_enabled": {
+      "passed": 82,
+      "failed": 0,
+      "skipped": 0,
+      "duration_ms": 17358.79,
+      "breakdown": {
+        "existing_core_and_taproot": 67,
+        "new_contracts_range_and_standing": 5,
+        "new_contracts_archive_and_storage": 3,
+        "new_contracts_adapters": 6,
+        "new_contracts_interop_bundle": 1
+      }
+    },
+    "slh_dsa_128f_variant_openssl_enabled": {
+      "passed": 82,
+      "failed": 0,
+      "skipped": 0,
+      "duration_ms": 50373.50
+    }
+  },
+  "baseline_python_and_node_reproductions": {
+    "state_01_lifecycle": { "status": "SYMBOLIC_REFERENCE_PASS", "checks": 462 },
+    "state_01_quorum": { "status": "FINITE_CHECK_PASS", "checks": 18084 },
+    "state_02_batch": { "status": "SIGNED_BATCH_REFERENCE_PASS", "checks": 71 },
+    "state_02_signature_profile": { "status": "SYNTHETIC_PROFILE_PASS", "checks": 60 },
+    "state_03_journal": { "status": "SIGNED_JOURNAL_REFERENCE_PASS", "checks": 139 },
+    "state_04_range": { "status": "RANGE_REFERENCE_PASS", "checks": 651 },
+    "state_05_archive_posix_ref": {
+      "status": "ENV_DISCREPANCY_WINDOWS_POSIX",
+      "registered_posix_checks": 67,
+      "note": "Unchanged POSIX reference fails on Win32 at os.open(dir, os.O_RDONLY) in sync_archive(); preserved intact."
+    },
+    "sibling_p2tr_musig_ref": { "status": "PUBLIC_REFERENCE_PASS", "checks": 39 },
+    "sibling_dlc_standing_ref": { "status": "REFERENCE_PASS", "checks": 410 }
+  },
+  "lean_formal_verification": {
+    "flags": ["-DwarningAsError=true"],
+    "taproot_standing_theorems": 15,
+    "contract_lifecycle_theorems": 22,
+    "total_theorems": 37,
+    "sorry_count": 0,
+    "standard_axioms_only": true
+  },
+  "storage_benchmark_summary": {
+    "two_range_state05_fixture_bytes": {
+      "full_sqlite_baseline": 180224,
+      "raw_qrf2_working_sqlite": 106496,
+      "raw_qrf2_combined": 265427,
+      "body_raw_combined": 195825,
+      "body_deflate_combined": 146844,
+      "body_deflate_delta_pct_vs_baseline": -18.52,
+      "body_deflate_plus_local_pin_cp": 147703,
+      "body_deflate_plus_authority_cp": 170580
+    },
+    "three_range_conflict_fixture_bytes": {
+      "full_sqlite_baseline": 212992,
+      "raw_qrf2_combined": 337799,
+      "body_deflate_combined": 184125,
+      "body_deflate_delta_pct_vs_baseline": -13.55
+    }
+  },
+  "production_boundary_preserved": {
+    "core_index_ts_unchanged": true,
+    "top_level_core_src_unchanged": true,
+    "type_b_c_formats_unchanged": true,
+    "posix_state05_reference_unchanged": true,
+    "secret_material_committed": false,
+    "vm_dependencies": []
+  }
+}

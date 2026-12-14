@@ -1,0 +1,100 @@
+{
+  "campaign": "QPROOF-CONTRACTS-06",
+  "phase": "phase-c-lean",
+  "lean_version": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+  "flags": [
+    "-DwarningAsError=true"
+  ],
+  "files_checked": [
+    {
+      "path": "docs/models/TaprootStanding.lean",
+      "status": "PASS",
+      "theorems": 15
+    },
+    {
+      "path": "docs/models/ContractLifecycle.lean",
+      "status": "PASS",
+      "theorems": 22
+    }
+  ],
+  "standard_axioms_only": true,
+  "sorry_count": 0,
+  "contract_lifecycle_axioms": {
+    "ContractLifecycle.contextSeparation": [
+      "propext"
+    ],
+    "ContractLifecycle.scopeBindingRange": [],
+    "ContractLifecycle.scopeBindingDirect": [],
+    "ContractLifecycle.stateIdScopeBinding": [],
+    "ContractLifecycle.allocationConservation": [],
+    "ContractLifecycle.contiguousConservation": [
+      "propext"
+    ],
+    "ContractLifecycle.contiguousSeq": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ContractLifecycle.noExtensionAfterFinal": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ContractLifecycle.contiguousFromGenesisPositive": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ContractLifecycle.segmentationConflictInvariant": [],
+    "ContractLifecycle.segmentationReplayInvariant": [],
+    "ContractLifecycle.quorumHonestIntersection": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ContractLifecycle.conditionalUniqueness": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ContractLifecycle.quorumObstruction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ContractLifecycle.conflictRetentionAppend": [],
+    "ContractLifecycle.catalogCommitBinding": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ContractLifecycle.rejectTruncation": [],
+    "ContractLifecycle.rejectHistoryRegression": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ContractLifecycle.rejectUnauthorizedOverflowReset": [],
+    "ContractLifecycle.membershipDoesNotImplyFullValidity": [
+      "propext"
+    ],
+    "ContractLifecycle.noSettlementGuarantee": [
+      "propext"
+    ],
+    "ContractLifecycle.attainableLifecycle": [
+      "propext"
+    ]
+  },
+  "properties_proved": [
+    "1. Scope binding (contextSeparation, scopeBindingRange, scopeBindingDirect, stateIdScopeBinding)",
+    "2. Allocation conservation (allocationConservation, contiguousConservation)",
+    "3. Contiguous approved histories (contiguousSeq, noExtensionAfterFinal, contiguousFromGenesisPositive)",
+    "4. Equivalent batch segmentation (segmentationConflictInvariant, segmentationReplayInvariant)",
+    "5. Conditional uniqueness & tight quorum obstruction for arbitrary n, k, f (quorumHonestIntersection, conditionalUniqueness, quorumObstruction)",
+    "6. Retention of known conflicting commitments (conflictRetentionAppend)",
+    "7. Rejection of history regression & unauthorized overflow reset behind authenticated checkpoints (catalogCommitBinding, rejectTruncation, rejectHistoryRegression, rejectUnauthorizedOverflowReset)",
+    "8. Constructive distinction between membership evidence and complete historical validity (membershipDoesNotImplyFullValidity, noSettlementGuarantee, attainableLifecycle)"
+  ],
+  "limits": [
+    "Abstract mathematical model in Lean 4.35 (Std only); not extracted TypeScript and does not formally verify the TypeScript implementation, SQLite engine, OpenSSL, or @noble/post-quantum.",
+    "Digest binding and honest-member unforgeability are explicit structure parameters (StateHashModel, CatalogHashModel, QuorumAssumptions), not global axioms.",
+    "Global freshness under message withholding and Bitcoin consensus settlement remain outside this formalization."
+  ]
+}
