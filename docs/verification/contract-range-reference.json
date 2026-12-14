@@ -1,0 +1,69 @@
+{
+  "checks": 651,
+  "groups": {
+    "full": 6,
+    "index": 6,
+    "negative_header": 10,
+    "negative_index": 6,
+    "negative_opening": 8,
+    "negative_signature": 4,
+    "opening": 6,
+    "overlap": 3,
+    "paths": 595,
+    "scope_limit": 4,
+    "terminal": 3
+  },
+  "limits": [
+    "new signature domain, not compactable STATE-02 signatures",
+    "index and opening authenticate commitments, not full history validity",
+    "full bodies needed for independent semantic replay",
+    "no persistence, standing, chain or payout verdict"
+  ],
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+  "overlap_conflict_pair_bytes": 70274,
+  "rows": [
+    {
+      "full_bytes": 35376,
+      "index_bytes": 35220,
+      "opening_bytes": 34880,
+      "path_bytes": 0,
+      "states": 1
+    },
+    {
+      "full_bytes": 36058,
+      "index_bytes": 35348,
+      "opening_bytes": 35008,
+      "path_bytes": 128,
+      "states": 3
+    },
+    {
+      "full_bytes": 40499,
+      "index_bytes": 36182,
+      "opening_bytes": 35137,
+      "path_bytes": 256,
+      "states": 16
+    },
+    {
+      "full_bytes": 56915,
+      "index_bytes": 39254,
+      "opening_bytes": 35265,
+      "path_bytes": 384,
+      "states": 64
+    },
+    {
+      "full_bytes": 122394,
+      "index_bytes": 51480,
+      "opening_bytes": 35394,
+      "path_bytes": 512,
+      "states": 255
+    },
+    {
+      "full_bytes": 122737,
+      "index_bytes": 51544,
+      "opening_bytes": 35394,
+      "path_bytes": 512,
+      "states": 256
+    }
+  ],
+  "status": "RANGE_REFERENCE_PASS"
+}
