@@ -1,0 +1,615 @@
+{
+  "schema": "qproof-independent-release-review-v1",
+  "status": "REVIEW_READY_RELEASE_NOT_QUALIFIED",
+  "scope": "Read-only release evidence audit; no new runtime changes or new security reproduction fixtures.",
+  "upstream": {
+    "baseline": "a87198d203ce30a7cd6c1361e1fa200554266688",
+    "latest_checked": "6ba3979066d9c4773f98c1cbf34d3df65dbbedb6",
+    "delta": [
+      "ANNOUNCEMENT.md"
+    ]
+  },
+  "candidate": {
+    "repository": "patrickdugan/q-proof",
+    "commit": "a46447dd09f9982d28b4c3f95791a0e75a8e7e49",
+    "pr": 8,
+    "workflow": {
+      "run": 49313008720,
+      "job": 151735344265,
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check locked blobs, source mirrors and claim references",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check every Lean declaration with axiom inventory",
+          "conclusion": "success"
+        },
+        {
+          "name": "Replay pinned arithmetic and canonical controls",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install checksum-pinned Bitcoin Core",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install locked dependencies",
+          "conclusion": "success"
+        },
+        {
+          "name": "Replay original root-standing boundary controls",
+          "conclusion": "success"
+        },
+        {
+          "name": "Integrated core suite and TypeScript",
+          "conclusion": "success"
+        },
+        {
+          "name": "Companion and shared engine tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Cloud and explorer build and cloud qualification",
+          "conclusion": "success"
+        },
+        {
+          "name": "Bounded model and real-code seeded simulation",
+          "conclusion": "success"
+        },
+        {
+          "name": "Recheck source lock after all temporary baseline swaps",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  },
+  "source_inventory": {
+    "changed_files": 57,
+    "carried_original_blobs": 47,
+    "synchronized_core_files": 16,
+    "files": [
+      {
+        "path": ".github/workflows/qpa-integration.yml",
+        "blob": "5284f634315bd93ae533976f3a550ea1a6202c12",
+        "additions": 95,
+        "deletions": 0
+      },
+      {
+        "path": "app/blue_modules/qproof/core/MANIFEST.json",
+        "blob": "c10c265ed4f5da4ba54628411ef6c23c1b533c84",
+        "additions": 9,
+        "deletions": 9
+      },
+      {
+        "path": "app/blue_modules/qproof/core/anchor.ts",
+        "blob": "73b4d4b5ec54706d267bc5217e937907c78cb167",
+        "additions": 3,
+        "deletions": 0
+      },
+      {
+        "path": "app/blue_modules/qproof/core/canonical.ts",
+        "blob": "27c94e78abb54dd6e1a098f58ba6323cc2c369a9",
+        "additions": 7,
+        "deletions": 4
+      },
+      {
+        "path": "app/blue_modules/qproof/core/custody.ts",
+        "blob": "b889996550394f8ba92961b58e2c8b8b1e23d330",
+        "additions": 11,
+        "deletions": 5
+      },
+      {
+        "path": "app/blue_modules/qproof/core/headers.ts",
+        "blob": "dd31bca006439084586f3b6d800a8f0a26af671a",
+        "additions": 35,
+        "deletions": 17
+      },
+      {
+        "path": "app/blue_modules/qproof/core/ots.ts",
+        "blob": "03652b0fe88076ad722c411514f5d2d055ee2ce3",
+        "additions": 8,
+        "deletions": 3
+      },
+      {
+        "path": "app/blue_modules/qproof/core/policy.ts",
+        "blob": "378a9ceebe6d1f3019860b06c735126b44226641",
+        "additions": 2,
+        "deletions": 2
+      },
+      {
+        "path": "app/blue_modules/qproof/core/registry.ts",
+        "blob": "c6ab3d7886fa815b5609b7e977b2e6d5e74fdad0",
+        "additions": 51,
+        "deletions": 10
+      },
+      {
+        "path": "app/blue_modules/qproof/core/spv.ts",
+        "blob": "04cf9d571337f8b28b2e6f720a30928a7717e65e",
+        "additions": 5,
+        "deletions": 2
+      },
+      {
+        "path": "app/blue_modules/qproof/core/standing.ts",
+        "blob": "2fb81af77c7db6c16a026b4c72b5c8e9a8c02eca",
+        "additions": 11,
+        "deletions": 4
+      },
+      {
+        "path": "app/blue_modules/qproof/registry.ts",
+        "blob": "a2bad15f0785fd08011bddc72a002c5bb9c24e1d",
+        "additions": 5,
+        "deletions": 5
+      },
+      {
+        "path": "companion-ios/engine/src/engine.ts",
+        "blob": "859e05f95ca8872e3267bebf6c6a8ce8ef32c374",
+        "additions": 5,
+        "deletions": 1
+      },
+      {
+        "path": "companion-ios/engine/test/engine.test.ts",
+        "blob": "a0ee0351e0909d58f478aba1b57bc2c6814d212c",
+        "additions": 23,
+        "deletions": 1
+      },
+      {
+        "path": "companion/test/qpa-recovery.test.ts",
+        "blob": "4821c4b3c15f6b285a640b340dc71bd541f72e15",
+        "additions": 26,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/Allocation.lean",
+        "blob": "c84367a83f6e361044dc3d204368c450a368a737",
+        "additions": 62,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/CANONICAL-AUDIT.md",
+        "blob": "a2344a4b57fb8ec7800fa7724e8e4be1cf02609f",
+        "additions": 46,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/CHAIN-AUDIT.md",
+        "blob": "9774f240563baebfae982e3356b0c89964801c26",
+        "additions": 35,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/CLAIM-LEDGER.json",
+        "blob": "7c06f5e4a37b6c06f092df875f6adb81eb100207",
+        "additions": 270,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/CUSTODY-AUDIT.md",
+        "blob": "1999b9f4a4a57226074b1ed99975158d8ce4d9b5",
+        "additions": 57,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/Chain.lean",
+        "blob": "153aff8d3128a959fcfbd5a0328b249c98f6650d",
+        "additions": 66,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/Context.lean",
+        "blob": "7f27ef7cb4252547708dbe437c571a378172f826",
+        "additions": 37,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/Custody.lean",
+        "blob": "b32f742d57326f6bba34d351b7a965453660e5f1",
+        "additions": 92,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/INTEGRATION-LOCK.json",
+        "blob": "2c9c2e3e275f9f89c666e537592923c5de48127a",
+        "additions": 330,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/README.md",
+        "blob": "ab26f3b47b688335ec8038287afeb14156e39495",
+        "additions": 53,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/RECEIPT-AUDIT.md",
+        "blob": "03bf9766a7dcd7d30dabcf76b98748827ca2e062",
+        "additions": 38,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/REGISTRY-AUDIT.md",
+        "blob": "a30fa5d8f3d6005aa2d47df525d8056b48c4431a",
+        "additions": 51,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/ReceiptBinding.lean",
+        "blob": "9a2a09c1bbed63036ece810fa4534d3e7df67e9d",
+        "additions": 74,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/Registry.lean",
+        "blob": "33a5975b309fd781e3c01644369de99b4e3fbc5f",
+        "additions": 105,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/Security.lean",
+        "blob": "efd037396ad4b3de7ca229b968f9e38a40a24d58",
+        "additions": 145,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/Standing.lean",
+        "blob": "75cfdaf57c3e59f5d25d5c6216f758859ab90bd9",
+        "additions": 60,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/THEOREM-AUDIT.md",
+        "blob": "83b84004d73fb1fcb608a50819fb35bba05878ec",
+        "additions": 124,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/TIMESTAMP-AUDIT.md",
+        "blob": "e6b21a00e67e190355b5550c521a0dcfc2464b0e",
+        "additions": 61,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/Timestamp.lean",
+        "blob": "ee837e7c51f09cc2807d616e260f498849f6304c",
+        "additions": 105,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/allocate-replay.mjs",
+        "blob": "297392e284bbbe44d04dce75706b707be501eefa",
+        "additions": 37,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/allocate-results.json",
+        "blob": "18f2119e9f8334334df1c4319d3320b04b00253a",
+        "additions": 15,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/canonical-replay.mjs",
+        "blob": "94996464296571ab4cf1a3b0bee03f5d4b24760b",
+        "additions": 67,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/canonical-results.json",
+        "blob": "5761eea13ad3de0d8ec21715b8e514bf3c516770",
+        "additions": 104,
+        "deletions": 0
+      },
+      {
+        "path": "core/formal/verify-ledger.mjs",
+        "blob": "192dcc4115f60b2f67d92ab21c8f4099fa6899d5",
+        "additions": 59,
+        "deletions": 0
+      },
+      {
+        "path": "core/src/anchor.ts",
+        "blob": "73b4d4b5ec54706d267bc5217e937907c78cb167",
+        "additions": 3,
+        "deletions": 0
+      },
+      {
+        "path": "core/src/canonical.ts",
+        "blob": "27c94e78abb54dd6e1a098f58ba6323cc2c369a9",
+        "additions": 7,
+        "deletions": 4
+      },
+      {
+        "path": "core/src/custody.ts",
+        "blob": "b889996550394f8ba92961b58e2c8b8b1e23d330",
+        "additions": 11,
+        "deletions": 5
+      },
+      {
+        "path": "core/src/headers.ts",
+        "blob": "dd31bca006439084586f3b6d800a8f0a26af671a",
+        "additions": 35,
+        "deletions": 17
+      },
+      {
+        "path": "core/src/ots.ts",
+        "blob": "03652b0fe88076ad722c411514f5d2d055ee2ce3",
+        "additions": 8,
+        "deletions": 3
+      },
+      {
+        "path": "core/src/policy.ts",
+        "blob": "378a9ceebe6d1f3019860b06c735126b44226641",
+        "additions": 2,
+        "deletions": 2
+      },
+      {
+        "path": "core/src/registry.ts",
+        "blob": "c6ab3d7886fa815b5609b7e977b2e6d5e74fdad0",
+        "additions": 51,
+        "deletions": 10
+      },
+      {
+        "path": "core/src/spv.ts",
+        "blob": "04cf9d571337f8b28b2e6f720a30928a7717e65e",
+        "additions": 5,
+        "deletions": 2
+      },
+      {
+        "path": "core/src/standing.ts",
+        "blob": "2fb81af77c7db6c16a026b4c72b5c8e9a8c02eca",
+        "additions": 11,
+        "deletions": 4
+      },
+      {
+        "path": "core/test/core.test.ts",
+        "blob": "6bae4792142c06d3c5e0e5229bdd0e2be1249a18",
+        "additions": 3,
+        "deletions": 4
+      },
+      {
+        "path": "core/test/qpa-canonical.test.ts",
+        "blob": "20218084acc7e581d5cbbd2b66e508db73508e6b",
+        "additions": 59,
+        "deletions": 0
+      },
+      {
+        "path": "core/test/qpa-chain-native.test.ts",
+        "blob": "af700ae01acfffd1dac7a4253025aa1d443461b6",
+        "additions": 104,
+        "deletions": 0
+      },
+      {
+        "path": "core/test/qpa-chain.test.ts",
+        "blob": "47715ecc527b2dc619a37d827516d49e1f845197",
+        "additions": 139,
+        "deletions": 0
+      },
+      {
+        "path": "core/test/qpa-custody.test.ts",
+        "blob": "56c17a56e11b3854b49b4af4088469ec9094637d",
+        "additions": 133,
+        "deletions": 0
+      },
+      {
+        "path": "core/test/qpa-receipts.test.ts",
+        "blob": "06e92d6e1081c99116037c1a986ec629bdf15052",
+        "additions": 127,
+        "deletions": 0
+      },
+      {
+        "path": "core/test/qpa-registry.test.ts",
+        "blob": "de93a29844aca324ec464b88bbafdb06ce56aba7",
+        "additions": 145,
+        "deletions": 0
+      },
+      {
+        "path": "core/test/qpa-theorems.test.ts",
+        "blob": "769e09ad95500dde7c03e8b8f507361d628ee55e",
+        "additions": 73,
+        "deletions": 0
+      },
+      {
+        "path": "core/test/qpa-timestamps.test.ts",
+        "blob": "9003beb39110320e957eced7ab3fb2e101f2b63d",
+        "additions": 166,
+        "deletions": 0
+      }
+    ]
+  },
+  "formal": {
+    "lean_version": "4.19.0",
+    "files": 9,
+    "declarations": 66,
+    "claim_count": 26,
+    "conditional_claims": 17,
+    "bounded_claims": 9,
+    "claim_declaration_references": 52,
+    "axioms": [
+      "[propext]",
+      "[propext, Quot.sound]",
+      "[propext, Classical.choice, Quot.sound]",
+      "none"
+    ],
+    "declaration_names": [
+      "QProof.grant_bound",
+      "QProof.grant_monotone",
+      "QProof.allocate_length",
+      "QProof.allocate_sum",
+      "QProof.allocate_step_remaining",
+      "QProof.allocate_prefix",
+      "QProof.allocate_fee",
+      "QPA06.confirmed_not_future",
+      "QPA06.confirmation_depth_iff",
+      "QPA06.confirmation_inclusion_block",
+      "QPA06.held_work_never_decreases",
+      "QPA06.equal_work_keeps_value",
+      "QPA06.strictly_heavier_offer_selected",
+      "QPA06.changed_cutoff_rejected",
+      "QPA06.retained_cutoff_preserves_prefix",
+      "QPA03.frame_injective",
+      "QPA03.distinct_contexts_distinct_frames",
+      "QPA07.grant_mono",
+      "QPA07.grant_max",
+      "QPA07.allocate_sum",
+      "QPA07.allocate_max",
+      "QPA07.bounded_sum",
+      "QPA07.selected_budget",
+      "QPA07.envelope_loss",
+      "QPA07.independent_grants_exceed_capacity",
+      "QPA07.cached_path_excluded",
+      "QPA07.child_path_bound",
+      "QPA04.matched_network_unique",
+      "QPA04.matched_outpoint_unique",
+      "QPA04.binding_change_excluded",
+      "QPA04.signed_pair_change_excluded",
+      "QPA04.receipt_recombination_excluded",
+      "QPA04.authorization_from_observed_signing",
+      "QPA08.steps_le_fuel",
+      "QPA08.path_at_most_eight",
+      "QPA08.ceil_half_bound",
+      "QPA08.width_after_eight",
+      "QPA08.leaf_node_tag_distinct",
+      "QPA08.index_sequence_in_range",
+      "QPA08.successor_disjoint_ranges",
+      "QPA08.successor_binds_parent",
+      "QPA08.no_sound_complete_classifier",
+      "QPA08.same_visible_evidence",
+      "QPA09.same_universe_unique",
+      "QPA09.historical_cutoff_no_takeover",
+      "QPA09.visible_earlier_owner_no_takeover",
+      "QPA09.unresolved_earlier_owner_blocks",
+      "QPA09.owner_stands_given_all_guards",
+      "QPA09.missing_cutoff_excluded",
+      "QPA09.different_effective_views_can_disagree",
+      "QPA09.positive_grant_requires_positive_total",
+      "QPA09.positive_sum_has_positive_input",
+      "QPA09.positive_lineage",
+      "QPA01.shared_view_unique",
+      "QPA01.late_anchor_excluded",
+      "QPA01.earlier_rival_excluded",
+      "QPA01.unchecked_rival_excluded",
+      "QPA01.late_funding_excluded",
+      "QPA05.eval_path_append",
+      "QPA05.eligible_not_future",
+      "QPA05.insufficient_depth_excluded",
+      "QPA05.earliest_height_unique",
+      "QPA05.selected_branch_retains_eligibility",
+      "QPA05.wrong_root_excluded",
+      "QPA05.same_height_reorg_excluded",
+      "QPA05.historical_cutoff_excludes_late_receipt"
+    ]
+  },
+  "tests": {
+    "baseline_controls": {
+      "passed": 3,
+      "total": 3
+    },
+    "integrated": [
+      {
+        "name": "core",
+        "passed": 79,
+        "total": 79
+      },
+      {
+        "name": "companion",
+        "passed": 13,
+        "total": 13
+      },
+      {
+        "name": "shared_engine",
+        "passed": 20,
+        "total": 20
+      },
+      {
+        "name": "cloud",
+        "passed": 26,
+        "total": 26
+      }
+    ],
+    "integrated_total": 138,
+    "failures": 0,
+    "skips": 0,
+    "typescript": "pass",
+    "asset_builds": "pass",
+    "native_core_regtest": "pass",
+    "finite_model": {
+      "worlds": 1262080,
+      "reported_property_violations": 0
+    },
+    "seeded_simulation": {
+      "trials": 128,
+      "failures": 0
+    }
+  },
+  "gates": [
+    {
+      "id": "G01",
+      "subject": "Standing convention and documented semantics",
+      "status": "maintainer_decision",
+      "requirement": "Resolve multiple historical commitments, recovery/re-enrollment rules, conservative amounts, and user-facing standing labels."
+    },
+    {
+      "id": "G02",
+      "subject": "Mainnet historical evidence and chain-view contract",
+      "status": "open",
+      "requirement": "Define independently authenticated historical cutoff, selected-chain consistency, revalidation and contextual header requirements."
+    },
+    {
+      "id": "G03",
+      "subject": "Cryptographic interoperability",
+      "status": "open",
+      "requirement": "Independent PQ validation vectors, external BIP-322/OTS interoperability, algorithm-aware historical recovery corpus."
+    },
+    {
+      "id": "G04",
+      "subject": "Wallet/device integration",
+      "status": "open",
+      "requirement": "Run full platform suites and native storage, backup, restore, migration and release build tests on supported devices; retain a rollback plan."
+    },
+    {
+      "id": "G05",
+      "subject": "Registry and operations",
+      "status": "open",
+      "requirement": "Independent key pin policy, retention/availability, optional checkpoint continuity, privacy and operational assurance."
+    },
+    {
+      "id": "G06",
+      "subject": "Accounting and caller contract",
+      "status": "maintainer_decision",
+      "requirement": "Adopt per-link reporting and an explicit policy for compatible grants before claiming transaction-wide conservation."
+    },
+    {
+      "id": "G07",
+      "subject": "Build and review provenance",
+      "status": "open",
+      "requirement": "Maintainer review of actual source diffs, dependency review and release artifact reproducibility; independent approval before publication."
+    },
+    {
+      "id": "G08",
+      "subject": "Formal assurance claims",
+      "status": "open",
+      "requirement": "Maintain explicit assumptions and traceability; full implementation refinement or an independently accepted equivalent assurance argument before calling the wallet formally verified."
+    }
+  ],
+  "qualifications": {
+    "release_qualified": false,
+    "upstream_accepted": false,
+    "production_deployed": false,
+    "cryptographic_primitive_proof": false,
+    "implementation_refinement_complete": false
+  }
+}
