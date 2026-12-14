@@ -1,0 +1,28 @@
+{
+  "archive_record_limit": 32,
+  "checks": 139,
+  "full_256_record_bytes": 134158,
+  "groups": {
+    "budget": 35,
+    "checkpoint": 7,
+    "conflict": 4,
+    "corruption": 2,
+    "full_batch": 2,
+    "invalid": 8,
+    "journal": 4,
+    "permutation": 65,
+    "pin": 3,
+    "restart": 5,
+    "segmentation": 4
+  },
+  "limits": [
+    "synthetic two-member roster; original scope and genesis independently pinned",
+    "local SQLite transaction/reopen test only; no adversarial rollback protection",
+    "no upstream TypeScript interop, root standing, timestamps or chain verification",
+    "no production storage, spend or global freshness verdict"
+  ],
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+  "record_bytes_limit": 160000,
+  "sqlite": "3.46.1",
+  "status": "SIGNED_JOURNAL_REFERENCE_PASS"
+}
