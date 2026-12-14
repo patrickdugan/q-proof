@@ -12,11 +12,14 @@ import { setTimeout as delay } from 'node:timers/promises';
 import * as btc from 'bitcoinjs-lib';
 import { getPublicKey, schnorr } from '@noble/secp256k1';
 import '../src/ecc';
-import { concat, fromHex, sha256, toHex, utf8 } from '../src/hash';
+import { concat, dualHex, fromHex, sha256, toHex, utf8 } from '../src/hash';
+import { bitcoinAttestations, writeDetached, type ProofNode, type PathStep } from '../src/ots';
 import { confirmations } from '../src/spv';
 import { deriveTaprootAdjunct, graftTaprootPath, tapBranch, tapLeaf, tapPathRoot,
-  taprootPublicOutput, expectedTaprootFunding } from '../src/taproot-adjunct';
-import { shadowIdentity } from '../src/shadow-key';
+  taprootPublicOutput, expectedTaprootFunding, TAPROOT_FUNDING_CONTEXT, verifyPinnedTaprootFunding } from '../src/taproot/adjunct';
+import { ACCEPT_CONTEXT, acceptanceMessage, consentDigest, makeSetupAgreement, ownerScript,
+  verifySetupConsent, type ContractPolicy } from '../src/taproot/consent';
+import { shadowIdentity, shadowSign } from '../src/shadow-key';
 
 const executable = resolve(process.env.BITCOIND || '');
 const binary = createHash('sha256').update(readFileSync(executable)).digest('hex');
@@ -48,9 +51,10 @@ const miner = tweaked(2n);
 const payout = concat(Uint8Array.of(81, 32), schnorr.getPublicKey(miner));
 const address = btc.address.toBech32(payout.slice(2), 1, btc.networks.regtest.bech32);
 const generate = (n: number) => rpc('generatetoaddress', n, address);
-const stampKey = shadowIdentity(scalar(12n)).key_id.slice(4);
+const shadowSeed = scalar(12n), shadow = shadowIdentity(shadowSeed);
 
-async function measure(tx: btc.Transaction) {
+interface Measurement { txid: string; stripped: number; witness: number; size: number; weight: number; vsize: number }
+async function measure(tx: btc.Transaction): Promise<Measurement> {
   const { txid, size, weight, vsize } = await rpc('decoderawtransaction', tx.toHex());
   assert.deepEqual([txid, size, weight, vsize], [tx.getId(), tx.byteLength(), tx.weight(), tx.virtualSize()]);
   const stripped = tx.byteLength(false);
@@ -89,6 +93,37 @@ async function reorg(tx: btc.Transaction, block: string) {
   return { before, replaced, restored };
 }
 
+// A private synthetic calendar. Independently mine one digest outside the matched
+// transactions, derive its .ots path via the stripped txid and the actual coinbase,
+// then compare the evaluated attestation to the active header after six confirmations.
+async function stamp(digest: string, coinBlock: string) {
+  const coin = (await rpc('getblock', coinBlock, 2)).tx[0];
+  const amount = BigInt(Math.round(coin.vout[0].value * 1e8));
+  const tx = new btc.Transaction();
+  tx.version = 2;
+  tx.addInput(fromHex(coin.txid).reverse(), 0);
+  tx.addOutput(payout, amount - 10000n);
+  tx.addOutput(fromHex('6a20' + digest), 0n);
+  const parts = tx.toHex().split(digest);
+  assert.equal(parts.length, 2);
+  tx.setWitness(0, [schnorr.sign(tx.hashForWitnessV1(0, [payout], [amount], 0), miner, zero)]);
+  await broadcast(tx);
+  const [hash] = await generate(6);
+  const block = await rpc('getblock', hash);
+  assert.deepEqual(block.tx.slice(1), [tx.getId()]);
+  const path: PathStep[] = [{ op: 'prepend', arg: fromHex(parts[0]) }, { op: 'append', arg: fromHex(parts[1]) },
+    { op: 'sha256' }, { op: 'sha256' }, { op: 'prepend', arg: fromHex(block.tx[0]).reverse() },
+    { op: 'sha256' }, { op: 'sha256' }];
+  const tree = path.reduceRight<ProofNode>((next, step) => ({ ops: [{ ...step, next }] }),
+    { attest: [{ bitcoin: block.height }] });
+  const proof = writeDetached(fromHex(digest), tree);
+  const [att] = bitcoinAttestations(proof, fromHex(digest));
+  const header = await rpc('getblockheader', await rpc('getblockhash', att.height));
+  assert.equal(header.confirmations, 6);
+  assert.equal(toHex(att.message.slice().reverse()), header.merkleroot);
+  return { digest, proof: toHex(proof), height: att.height, root: header.merkleroot, tx: await measure(tx) };
+}
+
 async function campaign() {
   for (let i = 0; i < 300; i++) {
     if (node.exitCode !== null) throw new Error('Isolated node exited');
@@ -104,17 +139,32 @@ async function campaign() {
   const rows = [];
   const rejected: Record<string, string> = {};
   let chainChange;
+  const anchors = [];
   for (const [label, depth, extra] of [['key', 0, 0], ['single', 0, 0], ['pair', 1, 0],
-      ['boundary', 6, 0], ['rounding', 6, 2]] as const) {
+      ['threshold', 1, 0], ['boundary', 6, 0], ['rounding', 6, 2]] as const) {
     const k = BigInt(30 + index), internal = schnorr.getPublicKey(scalar(k)), signer = scalar(k + 100n);
-    const script = concat(new Uint8Array(extra).fill(0x61), Uint8Array.of(32), schnorr.getPublicKey(signer), Uint8Array.of(0xac));
     const siblings = Array.from({ length: depth }, (_, i) => tapLeaf(Uint8Array.of(0x51 + i)));
+    const multi = label === 'threshold';
+    const keys = (multi ? [201n, 202n, 203n] : [k]).map(n => ({ key: toHex(schnorr.getPublicKey(scalar(n))), sk: scalar(n) }))
+      .sort((a, b) => a.key < b.key ? -1 : 1);
+    const policy: ContractPolicy = { format: 'qproof-taproot-consent-v1', application_digest: dualHex(utf8(label)),
+      relation: multi ? 'threshold-leaf' : 'internal', threshold: multi ? 2 : 1, path: multi ? siblings.map(toHex) : [],
+      participants: keys.map(({ key }, i) => ({ id: toHex(scalar(BigInt(i + 1))), key, role: 'owner' })) };
+    const script = multi ? ownerScript(policy) :
+      concat(new Uint8Array(extra).fill(0x61), Uint8Array.of(32), schnorr.getPublicKey(signer), Uint8Array.of(0xac));
     const root = siblings.reduce(tapBranch, tapLeaf(script));
     const original = taprootPublicOutput(internal, root);
     const oldControl = concat(Uint8Array.of(192 | original.parity), internal, ...siblings);
-    const setup_hex = toHex(sha256(utf8(label))) + '01' + genesis + toHex(scalar(k)) + toHex(internal) + toHex(root) + stampKey + '00'.repeat(64);
+    const agreement = makeSetupAgreement({ salt: toHex(sha256(utf8(label))), genesis, nonce: toHex(scalar(k)),
+      internal: toHex(internal), root: toHex(root), shadow_key: shadow.public_key, policy, value_sats: 4_999_990_000 });
+    const { setup_hex } = agreement;
+    if (multi) {
+      const consents = keys.slice(0, 2).map(({ key, sk }) => ({ key, signature: toHex(schnorr.sign(consentDigest(agreement), sk, zero)) }));
+      const acceptance = shadowSign(shadowSeed, acceptanceMessage(agreement, consents), ACCEPT_CONTEXT);
+      anchors.push(await stamp(verifySetupConsent(agreement, { consents, acceptance }, shadow.public_key), blocks[12]));
+    }
     const adj = deriveTaprootAdjunct(setup_hex);
-    const pair = [];
+    const pair: { funding: Measurement; spend: Measurement; output: string; control: string | null }[] = [];
     for (const graft of [false, true]) {
       const output = graft ? fromHex(adj.script_pubkey) : original.script;
       const control = graft ? graftTaprootPath(setup_hex, script, oldControl) : oldControl;
@@ -130,7 +180,20 @@ async function campaign() {
       fund.setWitness(0, [schnorr.sign(fund.hashForWitnessV1(0, [payout], [amount], 0), miner, zero)]);
       await broadcast(fund);
       const [block] = await generate(1);
-      if (graft) expectedTaprootFunding({ setup_hex, txid: fund.getId(), vout: 0, network_genesis: genesis }, fund.toHex());
+      if (graft) {
+        const pin = { setup_hex, txid: fund.getId(), vout: 0, network_genesis: genesis };
+        const statement = expectedTaprootFunding(pin, fund.toHex());
+        assert.equal(statement.value_sats, agreement.value_sats);
+        if (multi) {
+          const signature = shadowSign(shadowSeed, statement, TAPROOT_FUNDING_CONTEXT);
+          const result = verifyPinnedTaprootFunding({ statement, signature, shadow_key: shadow.public_key,
+            control_block: adj.control_block }, pin, fund.toHex());
+          assert.ok(result.ok);
+          anchors.push(await stamp(result.stamp_digest, blocks[13]));
+          const h = (await rpc('getblockheader', block)).height;
+          assert.ok(anchors[0].height < h && h < anchors[1].height);
+        }
+      }
       if (graft && label === 'pair') chainChange = await reorg(fund, block);
       assert.equal((await rpc('gettxout', fund.getId(), 0)).scriptPubKey.hex, toHex(output));
       const spend = new btc.Transaction();
@@ -156,7 +219,8 @@ async function campaign() {
           assert.match(rejected[name], name === 'adjunct' ? /OP_RETURN/i : name === 'signature' ? /signature/i : /witness|control|taproot/i);
         }
       }
-      spend.setWitness(0, key ? [sig] : [sig, script, control]);
+      const args = multi ? [new Uint8Array(), schnorr.sign(digest, keys[1].sk, zero), schnorr.sign(digest, keys[0].sk, zero)] : [sig];
+      spend.setWitness(0, key ? [sig] : [...args, script, control]);
       await broadcast(spend);
       const [confirmed] = await generate(1);
       const witness = (await rpc('getrawtransaction', spend.getId(), true, confirmed)).vin[0].txinwitness;
@@ -172,7 +236,7 @@ async function campaign() {
     rows.push({ label, depth, script: toHex(script), base, augmented, wu, vbytes: augmented.spend.vsize - base.spend.vsize });
   }
   assert.deepEqual(rows.slice(-2).map(r => r.vbytes).sort(), [8, 9]);
-  return { version: network.subversion, binary, genesis, chainChange, rejected, rows };
+  return { version: network.subversion, binary, genesis, chainChange, rejected, anchors, rows };
 }
 
 const dir = mkdtempSync(join(tmpdir(), 'qproof-regtest-'));

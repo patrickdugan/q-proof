@@ -1,9 +1,9 @@
 /** Experimental, independently pinned Taproot contract evidence. No Type B/C or standing verdict. */
 import * as bitcoin from 'bitcoinjs-lib';
 import * as necc from '@noble/secp256k1';
-import { canonical, hasExactKeys } from './canonical';
-import { bytesEqual, concat, dualHex, fromHex, sha256, stampDigest, toHex, utf8 } from './hash';
-import { decode64url, keyAlgorithm, keyId, shadowVerify } from './shadow-key';
+import { canonical, hasExactKeys } from '../canonical';
+import { bytesEqual, concat, dualHex, fromHex, sha256, stampDigest, toHex, utf8 } from '../hash';
+import { decode64url, keyAlgorithm, keyId, shadowVerify } from '../shadow-key';
 
 export const TAPROOT_FUNDING_CONTEXT = 'QPROOF/TAPROOT-FUNDING/v1';
 const SETUP_DOMAIN = 'QPROOF/TAPROOT-SETUP/v1\n';
@@ -117,7 +117,8 @@ function statementShape(s: unknown): s is TaprootFundingStatement {
     Number.isSafeInteger(s.vout) && (s.vout as number) >= 0 && (s.vout as number) <= 0xffffffff &&
     Number.isSafeInteger(s.value_sats) && (s.value_sats as number) > 0 && (s.value_sats as number) <= MAX_SATS &&
     hexOf(s.script_pubkey, 68) && s.script_pubkey.startsWith('5120') &&
-    typeof s.shadow_key_id === 'string' && s.shadow_key_id.startsWith('key_') && hexOf(s.shadow_key_id.slice(4), 96);
+    typeof s.shadow_key_id === 'string' && s.shadow_key_id.length === 100 &&
+    s.shadow_key_id.startsWith('key_') && hexOf(s.shadow_key_id.slice(4), 96);
 }
 
 /** Derive the expected signed statement from local pins and actual transaction bytes, not a peer summary.

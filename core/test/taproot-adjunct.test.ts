@@ -12,7 +12,7 @@ import { bitcoinAttestations } from '../src/ots';
 import { confirmations } from '../src/spv';
 import { FakeChain, seed } from './fixtures';
 import { deriveTaprootAdjunct, expectedTaprootFunding, taprootPublicOutput, verifyPinnedTaprootFunding,
-  TAPROOT_FUNDING_CONTEXT, type TaprootFundingEvidence, type TaprootFundingPin } from '../src/taproot-adjunct';
+  TAPROOT_FUNDING_CONTEXT, type TaprootFundingEvidence, type TaprootFundingPin } from '../src/taproot/adjunct';
 
 const vectors = JSON.parse(readFileSync(new URL('../../docs/verification/taproot-adjunct-reference.json', import.meta.url), 'utf8')).synthetic_fixtures as {
   manifest_hex: string; adjunct_script_hex: string; control_hex: string; output_script_hex: string;

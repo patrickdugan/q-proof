@@ -5,7 +5,7 @@ import * as bitcoin from 'bitcoinjs-lib';
 import { tapleafHash, rootHashFromPath } from 'bitcoinjs-lib/src/payments/bip341';
 import { concat, fromHex, sha256, toHex } from '../src/hash';
 import { deriveTaprootAdjunct, expectedTaprootFunding, graftTaprootPath, tapBranch, tapLeaf,
-  tapPathRoot, taprootPublicOutput } from '../src/taproot-adjunct';
+  tapPathRoot, taprootPublicOutput } from '../src/taproot/adjunct';
 
 // Public output/path fields from bitcoin/bips bip-0341/wallet-test-vectors.json,
 // blob 11261b00ba24afb90b62109505d9ca5ddd773b3b. No signing fixtures.
