@@ -76,6 +76,7 @@ theorem different_effective_views_can_disagree :
   · refine owner_stands_given_all_guards ⟨rfl, rfl⟩ ?_ (by decide) (by decide) ?_ ?_
     · intro t ht
       rw [ht.2]
+      exact Nat.le_refl _
     · intro j t ne ht
       exact False.elim (ne ht.1)
     · intro j t _ impossible
@@ -83,6 +84,7 @@ theorem different_effective_views_can_disagree :
   · refine owner_stands_given_all_guards ⟨rfl, rfl⟩ ?_ (by decide) (by decide) ?_ ?_
     · intro t ht
       rw [ht.2]
+      exact Nat.le_refl _
     · intro j t ne ht
       exact False.elim (ne ht.1)
     · intro j t _ impossible
