@@ -26,18 +26,18 @@ structure SignedPair where
   bitcoinSignature : Nat
   deriving DecidableEq
 
-def matches (c : Claim) (net tx out amount addr : Nat) : Prop :=
+def claimMatches (c : Claim) (net tx out amount addr : Nat) : Prop :=
   c.network = net ∧ c.txid = tx ∧ c.vout = out ∧
   c.value = amount ∧ c.address = addr
 
 theorem matched_network_unique {c : Claim} {a b tx out amount addr : Nat}
-    (h : matches c a tx out amount addr)
-    (j : matches c b tx out amount addr) : a = b :=
+    (h : claimMatches c a tx out amount addr)
+    (j : claimMatches c b tx out amount addr) : a = b :=
   h.1.symm.trans j.1
 
 theorem matched_outpoint_unique {c : Claim} {net tx1 tx2 v1 v2 amount addr : Nat}
-    (h : matches c net tx1 v1 amount addr)
-    (j : matches c net tx2 v2 amount addr) : tx1 = tx2 ∧ v1 = v2 :=
+    (h : claimMatches c net tx1 v1 amount addr)
+    (j : claimMatches c net tx2 v2 amount addr) : tx1 = tx2 ∧ v1 = v2 :=
   ⟨h.2.1.symm.trans j.2.1, h.2.2.1.symm.trans j.2.2.1⟩
 
 theorem binding_change_excluded {B : Claim → Nat} {a b : Claim}
