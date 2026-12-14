@@ -56,6 +56,11 @@ jobs:
           set -euo pipefail
           npm test
           npm run typecheck
+      - name: Rebuild deployment assets locally (no deployment)
+        run: |
+          set -euo pipefail
+          (cd cloud && npm run build)
+          (cd explorer && npm run build)
       - name: Cloud producer and compatibility suite
         working-directory: cloud
         run: |
