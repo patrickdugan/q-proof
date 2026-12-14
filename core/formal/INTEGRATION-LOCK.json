@@ -1,0 +1,330 @@
+{
+  "baseline": "a87198d203ce30a7cd6c1361e1fa200554266688",
+  "latest_upstream_checked": "6ba3979066d9c4773f98c1cbf34d3df65dbbedb6",
+  "upstream_delta": [
+    "ANNOUNCEMENT.md"
+  ],
+  "source_prs": [
+    {
+      "campaign": 2,
+      "pr": 1,
+      "commit": "3fd850c5a7f66b6874c00b098bb1185886d3341f"
+    },
+    {
+      "campaign": 3,
+      "pr": 2,
+      "commit": "8949448ffc638950277d4af0f9d85e35678cfcbd"
+    },
+    {
+      "campaign": 4,
+      "pr": 3,
+      "commit": "183d4e1167abb8f131b837eabf4c73409d7a0678"
+    },
+    {
+      "campaign": 5,
+      "pr": 4,
+      "commit": "5bcf214a8e048bbea2ab99c6a760b9c35ca0b78a"
+    },
+    {
+      "campaign": 6,
+      "pr": 5,
+      "commit": "ad37da87d15b07929f960d037ca371ec64507ca2"
+    },
+    {
+      "campaign": 7,
+      "pr": 6,
+      "commit": "25531bfd65191881c09cc61331bc44cc82055b4a"
+    },
+    {
+      "campaign": 8,
+      "pr": 7,
+      "commit": "f2d5f2cbef6fad87c8df50106e11cf5ebfd7639d"
+    }
+  ],
+  "files": [
+    {
+      "campaign": 2,
+      "commit": "3fd850c5a7f66b6874c00b098bb1185886d3341f",
+      "path": "core/formal/Allocation.lean",
+      "blob": "c84367a83f6e361044dc3d204368c450a368a737"
+    },
+    {
+      "campaign": 2,
+      "commit": "3fd850c5a7f66b6874c00b098bb1185886d3341f",
+      "path": "core/formal/README.md",
+      "blob": "ab26f3b47b688335ec8038287afeb14156e39495"
+    },
+    {
+      "campaign": 2,
+      "commit": "3fd850c5a7f66b6874c00b098bb1185886d3341f",
+      "path": "core/formal/Standing.lean",
+      "blob": "75cfdaf57c3e59f5d25d5c6216f758859ab90bd9"
+    },
+    {
+      "campaign": 2,
+      "commit": "3fd850c5a7f66b6874c00b098bb1185886d3341f",
+      "path": "core/formal/allocate-replay.mjs",
+      "blob": "297392e284bbbe44d04dce75706b707be501eefa"
+    },
+    {
+      "campaign": 2,
+      "commit": "3fd850c5a7f66b6874c00b098bb1185886d3341f",
+      "path": "core/formal/allocate-results.json",
+      "blob": "18f2119e9f8334334df1c4319d3320b04b00253a"
+    },
+    {
+      "campaign": 3,
+      "commit": "8949448ffc638950277d4af0f9d85e35678cfcbd",
+      "path": "app/blue_modules/qproof/core/canonical.ts",
+      "blob": "27c94e78abb54dd6e1a098f58ba6323cc2c369a9"
+    },
+    {
+      "campaign": 3,
+      "commit": "8949448ffc638950277d4af0f9d85e35678cfcbd",
+      "path": "core/formal/CANONICAL-AUDIT.md",
+      "blob": "a2344a4b57fb8ec7800fa7724e8e4be1cf02609f"
+    },
+    {
+      "campaign": 3,
+      "commit": "8949448ffc638950277d4af0f9d85e35678cfcbd",
+      "path": "core/formal/Context.lean",
+      "blob": "7f27ef7cb4252547708dbe437c571a378172f826"
+    },
+    {
+      "campaign": 3,
+      "commit": "8949448ffc638950277d4af0f9d85e35678cfcbd",
+      "path": "core/formal/canonical-replay.mjs",
+      "blob": "94996464296571ab4cf1a3b0bee03f5d4b24760b"
+    },
+    {
+      "campaign": 3,
+      "commit": "8949448ffc638950277d4af0f9d85e35678cfcbd",
+      "path": "core/formal/canonical-results.json",
+      "blob": "5761eea13ad3de0d8ec21715b8e514bf3c516770"
+    },
+    {
+      "campaign": 3,
+      "commit": "8949448ffc638950277d4af0f9d85e35678cfcbd",
+      "path": "core/src/canonical.ts",
+      "blob": "27c94e78abb54dd6e1a098f58ba6323cc2c369a9"
+    },
+    {
+      "campaign": 3,
+      "commit": "8949448ffc638950277d4af0f9d85e35678cfcbd",
+      "path": "core/test/qpa-canonical.test.ts",
+      "blob": "20218084acc7e581d5cbbd2b66e508db73508e6b"
+    },
+    {
+      "campaign": 4,
+      "commit": "183d4e1167abb8f131b837eabf4c73409d7a0678",
+      "path": "companion/test/qpa-recovery.test.ts",
+      "blob": "4821c4b3c15f6b285a640b340dc71bd541f72e15"
+    },
+    {
+      "campaign": 4,
+      "commit": "183d4e1167abb8f131b837eabf4c73409d7a0678",
+      "path": "core/formal/RECEIPT-AUDIT.md",
+      "blob": "03bf9766a7dcd7d30dabcf76b98748827ca2e062"
+    },
+    {
+      "campaign": 4,
+      "commit": "183d4e1167abb8f131b837eabf4c73409d7a0678",
+      "path": "core/formal/ReceiptBinding.lean",
+      "blob": "9a2a09c1bbed63036ece810fa4534d3e7df67e9d"
+    },
+    {
+      "campaign": 4,
+      "commit": "183d4e1167abb8f131b837eabf4c73409d7a0678",
+      "path": "core/test/qpa-receipts.test.ts",
+      "blob": "06e92d6e1081c99116037c1a986ec629bdf15052"
+    },
+    {
+      "campaign": 5,
+      "commit": "5bcf214a8e048bbea2ab99c6a760b9c35ca0b78a",
+      "path": "app/blue_modules/qproof/core/anchor.ts",
+      "blob": "73b4d4b5ec54706d267bc5217e937907c78cb167"
+    },
+    {
+      "campaign": 5,
+      "commit": "5bcf214a8e048bbea2ab99c6a760b9c35ca0b78a",
+      "path": "app/blue_modules/qproof/core/ots.ts",
+      "blob": "03652b0fe88076ad722c411514f5d2d055ee2ce3"
+    },
+    {
+      "campaign": 5,
+      "commit": "5bcf214a8e048bbea2ab99c6a760b9c35ca0b78a",
+      "path": "companion-ios/engine/src/engine.ts",
+      "blob": "859e05f95ca8872e3267bebf6c6a8ce8ef32c374"
+    },
+    {
+      "campaign": 5,
+      "commit": "5bcf214a8e048bbea2ab99c6a760b9c35ca0b78a",
+      "path": "companion-ios/engine/test/engine.test.ts",
+      "blob": "a0ee0351e0909d58f478aba1b57bc2c6814d212c"
+    },
+    {
+      "campaign": 5,
+      "commit": "5bcf214a8e048bbea2ab99c6a760b9c35ca0b78a",
+      "path": "core/formal/TIMESTAMP-AUDIT.md",
+      "blob": "e6b21a00e67e190355b5550c521a0dcfc2464b0e"
+    },
+    {
+      "campaign": 5,
+      "commit": "5bcf214a8e048bbea2ab99c6a760b9c35ca0b78a",
+      "path": "core/formal/Timestamp.lean",
+      "blob": "ee837e7c51f09cc2807d616e260f498849f6304c"
+    },
+    {
+      "campaign": 5,
+      "commit": "5bcf214a8e048bbea2ab99c6a760b9c35ca0b78a",
+      "path": "core/src/anchor.ts",
+      "blob": "73b4d4b5ec54706d267bc5217e937907c78cb167"
+    },
+    {
+      "campaign": 5,
+      "commit": "5bcf214a8e048bbea2ab99c6a760b9c35ca0b78a",
+      "path": "core/src/ots.ts",
+      "blob": "03652b0fe88076ad722c411514f5d2d055ee2ce3"
+    },
+    {
+      "campaign": 5,
+      "commit": "5bcf214a8e048bbea2ab99c6a760b9c35ca0b78a",
+      "path": "core/test/qpa-timestamps.test.ts",
+      "blob": "9003beb39110320e957eced7ab3fb2e101f2b63d"
+    },
+    {
+      "campaign": 6,
+      "commit": "ad37da87d15b07929f960d037ca371ec64507ca2",
+      "path": "app/blue_modules/qproof/core/headers.ts",
+      "blob": "dd31bca006439084586f3b6d800a8f0a26af671a"
+    },
+    {
+      "campaign": 6,
+      "commit": "ad37da87d15b07929f960d037ca371ec64507ca2",
+      "path": "app/blue_modules/qproof/core/policy.ts",
+      "blob": "378a9ceebe6d1f3019860b06c735126b44226641"
+    },
+    {
+      "campaign": 6,
+      "commit": "ad37da87d15b07929f960d037ca371ec64507ca2",
+      "path": "app/blue_modules/qproof/core/spv.ts",
+      "blob": "04cf9d571337f8b28b2e6f720a30928a7717e65e"
+    },
+    {
+      "campaign": 6,
+      "commit": "ad37da87d15b07929f960d037ca371ec64507ca2",
+      "path": "core/formal/CHAIN-AUDIT.md",
+      "blob": "9774f240563baebfae982e3356b0c89964801c26"
+    },
+    {
+      "campaign": 6,
+      "commit": "ad37da87d15b07929f960d037ca371ec64507ca2",
+      "path": "core/formal/Chain.lean",
+      "blob": "153aff8d3128a959fcfbd5a0328b249c98f6650d"
+    },
+    {
+      "campaign": 6,
+      "commit": "ad37da87d15b07929f960d037ca371ec64507ca2",
+      "path": "core/src/headers.ts",
+      "blob": "dd31bca006439084586f3b6d800a8f0a26af671a"
+    },
+    {
+      "campaign": 6,
+      "commit": "ad37da87d15b07929f960d037ca371ec64507ca2",
+      "path": "core/src/policy.ts",
+      "blob": "378a9ceebe6d1f3019860b06c735126b44226641"
+    },
+    {
+      "campaign": 6,
+      "commit": "ad37da87d15b07929f960d037ca371ec64507ca2",
+      "path": "core/src/spv.ts",
+      "blob": "04cf9d571337f8b28b2e6f720a30928a7717e65e"
+    },
+    {
+      "campaign": 6,
+      "commit": "ad37da87d15b07929f960d037ca371ec64507ca2",
+      "path": "core/test/core.test.ts",
+      "blob": "6bae4792142c06d3c5e0e5229bdd0e2be1249a18"
+    },
+    {
+      "campaign": 6,
+      "commit": "ad37da87d15b07929f960d037ca371ec64507ca2",
+      "path": "core/test/qpa-chain-native.test.ts",
+      "blob": "af700ae01acfffd1dac7a4253025aa1d443461b6"
+    },
+    {
+      "campaign": 6,
+      "commit": "ad37da87d15b07929f960d037ca371ec64507ca2",
+      "path": "core/test/qpa-chain.test.ts",
+      "blob": "47715ecc527b2dc619a37d827516d49e1f845197"
+    },
+    {
+      "campaign": 7,
+      "commit": "25531bfd65191881c09cc61331bc44cc82055b4a",
+      "path": "app/blue_modules/qproof/core/custody.ts",
+      "blob": "b889996550394f8ba92961b58e2c8b8b1e23d330"
+    },
+    {
+      "campaign": 7,
+      "commit": "25531bfd65191881c09cc61331bc44cc82055b4a",
+      "path": "core/formal/CUSTODY-AUDIT.md",
+      "blob": "1999b9f4a4a57226074b1ed99975158d8ce4d9b5"
+    },
+    {
+      "campaign": 7,
+      "commit": "25531bfd65191881c09cc61331bc44cc82055b4a",
+      "path": "core/formal/Custody.lean",
+      "blob": "b32f742d57326f6bba34d351b7a965453660e5f1"
+    },
+    {
+      "campaign": 7,
+      "commit": "25531bfd65191881c09cc61331bc44cc82055b4a",
+      "path": "core/src/custody.ts",
+      "blob": "b889996550394f8ba92961b58e2c8b8b1e23d330"
+    },
+    {
+      "campaign": 7,
+      "commit": "25531bfd65191881c09cc61331bc44cc82055b4a",
+      "path": "core/test/qpa-custody.test.ts",
+      "blob": "56c17a56e11b3854b49b4af4088469ec9094637d"
+    },
+    {
+      "campaign": 8,
+      "commit": "f2d5f2cbef6fad87c8df50106e11cf5ebfd7639d",
+      "path": "app/blue_modules/qproof/core/registry.ts",
+      "blob": "c6ab3d7886fa815b5609b7e977b2e6d5e74fdad0"
+    },
+    {
+      "campaign": 8,
+      "commit": "f2d5f2cbef6fad87c8df50106e11cf5ebfd7639d",
+      "path": "app/blue_modules/qproof/registry.ts",
+      "blob": "a2bad15f0785fd08011bddc72a002c5bb9c24e1d"
+    },
+    {
+      "campaign": 8,
+      "commit": "f2d5f2cbef6fad87c8df50106e11cf5ebfd7639d",
+      "path": "core/formal/REGISTRY-AUDIT.md",
+      "blob": "a30fa5d8f3d6005aa2d47df525d8056b48c4431a"
+    },
+    {
+      "campaign": 8,
+      "commit": "f2d5f2cbef6fad87c8df50106e11cf5ebfd7639d",
+      "path": "core/formal/Registry.lean",
+      "blob": "33a5975b309fd781e3c01644369de99b4e3fbc5f"
+    },
+    {
+      "campaign": 8,
+      "commit": "f2d5f2cbef6fad87c8df50106e11cf5ebfd7639d",
+      "path": "core/src/registry.ts",
+      "blob": "c6ab3d7886fa815b5609b7e977b2e6d5e74fdad0"
+    },
+    {
+      "campaign": 8,
+      "commit": "f2d5f2cbef6fad87c8df50106e11cf5ebfd7639d",
+      "path": "core/test/qpa-registry.test.ts",
+      "blob": "de93a29844aca324ec464b88bbafdb06ce56aba7"
+    }
+  ],
+  "manifest": "Reconciled independently in follow-up commit.",
+  "excluded": "Individual CI workflows retained on their own draft branches; integration workflow supplied separately."
+}

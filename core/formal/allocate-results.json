@@ -1,0 +1,15 @@
+{
+  "source_commit": "a87198d203ce30a7cd6c1361e1fa200554266688",
+  "source_blob": "0a9b1dd1898f380e66320fc1f549bfb4fc010cfc",
+  "execution": "JavaScript isolated runtime; standalone Node wrapper pending",
+  "status": "PASS",
+  "scope": "Pinned allocate source body with type syntax removed; pure integer arithmetic under valid Bitcoin money bounds; no custody signatures, chain or global accounting replay",
+  "counts": {
+    "vectors": 3906,
+    "oracleChecks": 48853,
+    "conservationChecks": 48853,
+    "capacityChecks": 234425,
+    "monotonicityChecks": 215820,
+    "boundaryChecks": 25
+  }
+}
