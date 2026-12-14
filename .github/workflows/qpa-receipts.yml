@@ -1,0 +1,52 @@
+name: QPA-04 receipt and recovery audit
+on:
+  push:
+    branches: [research/qpa-04-receipt-binding]
+  pull_request:
+    paths:
+      - 'core/test/qpa-receipts.test.ts'
+      - 'companion/test/qpa-recovery.test.ts'
+      - 'core/formal/ReceiptBinding.lean'
+      - 'core/formal/RECEIPT-AUDIT.md'
+      - '.github/workflows/qpa-receipts.yml'
+permissions:
+  contents: read
+jobs:
+  receipts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check Lean receipt contracts
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          export PATH="$RUNNER_TEMP/lean-4.19.0-linux/bin:$PATH"
+          lean --version
+          if grep -nE '\b(sorry|admit|axiom)\b' core/formal/ReceiptBinding.lean; then exit 1; fi
+          lean core/formal/ReceiptBinding.lean | tee "$RUNNER_TEMP/ReceiptBinding.log"
+          if grep -Ei 'sorryAx|declaration uses.*sorry' "$RUNNER_TEMP/ReceiptBinding.log"; then exit 1; fi
+      - name: Install lockfile dependencies
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
+          for pkg in core cloud companion; do
+            (cd "$pkg" && npm ci --ignore-scripts)
+          done
+      - name: Core receipt matrix, baseline suite and typecheck
+        working-directory: core
+        run: |
+          set -euo pipefail
+          npm test
+          npm run typecheck
+      - name: Companion recovery and typecheck
+        working-directory: companion
+        run: |
+          set -euo pipefail
+          npm test
+          npm run typecheck
