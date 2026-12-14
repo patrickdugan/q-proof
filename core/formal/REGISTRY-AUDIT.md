@@ -1,6 +1,6 @@
 # QPA-08: fingerprint registry, ledger inclusion and evidence availability
 
-**Status: candidate hardening, independent tests and Lean contracts committed; CI qualification pending.** Baseline `a87198d203ce30a7cd6c1361e1fa200554266688`. This branch concerns the upstream Q-Proof registry only. All cryptographic fixtures use public synthetic entropy; no live registry, wallet, funds or KMS requests.
+**Status: PASS. Four pinned upstream controls, 56 core tests, 26 cloud tests, both TypeScript checks, local deployment-asset builds, source parity and ten Lean declarations passed.** Baseline `a87198d203ce30a7cd6c1361e1fa200554266688`. This branch concerns the upstream Q-Proof registry only. All cryptographic fixtures use public synthetic entropy; no live registry, wallet, funds or KMS requests.
 
 ## Findings and changes
 
@@ -22,7 +22,7 @@ The formal observation model expresses this limit directly: when worlds with the
 - Real ML-DSA-65 signatures over independently serialized heads, seven valid signed records, malformed-but-validly-signed shape controls, and an out-of-bound tree control. CI temporarily restores the original Git-blob-pinned registry source to reproduce baseline acceptance, then restores the candidate and runs the full suite.
 - Local fork and continuity controls; two independently valid signed heads at the same height can be seen together. The helper checks an observed successor and refuses a different parent, skipped interval/height, wrong pin and bad signature.
 - Actual upstream receipt, anchor and standing verification without any registry source. Full core and cloud tests exercise current producer/verifier interoperability and fingerprint-only intake.
-- Ten candidate Lean declarations covering bounded abstract proof steps, width reduction, leaf/node tags, sequence intervals, conditional parent binding and the local observation impossibility result. This is not a SHA-384 collision-resistance proof, a signature proof, or a complete TypeScript refinement.
+- Ten kernel-checked Lean declarations covering bounded abstract proof steps, width reduction, leaf/node tags, sequence intervals, conditional parent binding and the local observation impossibility result. This is not a SHA-384 collision-resistance proof, a signature proof, or a complete TypeScript refinement.
 
 ## Maintainer recommendations
 
@@ -36,8 +36,16 @@ The formal observation model expresses this limit directly: when worlds with the
 ```sh
 (cd cloud && npm ci --ignore-scripts)
 (cd core && npm ci --ignore-scripts && npm test && npm run typecheck)
+(cd cloud && npm run build)
+(cd explorer && npm run build)
 (cd cloud && npm test && npm run typecheck)
 lean core/formal/Registry.lean
 ```
 
-The workflow checks core source/manifest parity, pinned upstream baseline controls, the candidate core and cloud suites, and checksum-pinned Lean 4.19.0. App-specific Jest, native transport/storage and generated release bundle qualification remain open. This is a draft on the contributor fork, without upstream notification, merge or deployment.
+The workflow checks core source/manifest parity, pinned upstream baseline controls, the candidate core and cloud suites, and checksum-pinned Lean 4.19.0. The Lambda and explorer assets were rebuilt in CI; no deployment or generated release artifact was committed. App-specific Jest, native transport/storage and mobile bundle qualification remain open. This is a draft on the contributor fork, without upstream notification, merge or deployment.
+
+## Executed evidence
+
+The first [push run 49309330734](https://github.com/patrickdugan/q-proof/actions/runs/49309330734) passed the baseline controls, the complete 56-test core suite, core typecheck, mirror checks and all ten Lean declarations. The cloud registry's 20 tests passed, while the existing CDK stack test could not locate the unbuilt Lambda asset. The workflow was corrected to build the Lambda and explorer assets locally before stack assertions. No AWS deployment was performed.
+
+The independently inspected [push run 49309605237](https://github.com/patrickdugan/q-proof/actions/runs/49309605237), job 151723286859, passed at commit `c10ecf8704520b9abc6c260559f91ef207da365a`: 4/4 baseline controls, 56/56 core tests, 26/26 cloud tests including CDK assertions, both TypeScript checks, asset builds, and source/hash parity, with zero skips. The independent recursive SHA-384 oracle matched 32,896 leaf hashes and 32,896 inclusions across all 256 supported tree widths; 4,587 targeted negative controls passed. Seven malformed signed head shapes, two malformed signed event shapes and one oversized standalone inclusion accepted by the baseline are refused by the candidate. Seven well-formed signed records pass. Eight adjacent-head checks pass; two distinct signed heads at one height remain individually verifiable, as intended for the local consistency boundary. The offline evidence test passes with real signatures and synthetic chain observations. All ten Lean 4.19.0 declarations compile: three have no axiom dependencies, one uses only `propext`, and six use `propext` and `Quot.sound`; no `sorryAx`. These are bounded implementation tests and abstract formal contracts; they are not a live registry, KMS, mobile device or global consistency certification.
