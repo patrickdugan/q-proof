@@ -1,0 +1,47 @@
+name: QPA-03 canonical audit
+on:
+  push:
+    branches: [research/qpa-03-canonical]
+  pull_request:
+    paths:
+      - 'core/formal/canonical-*'
+      - 'core/formal/Context.lean'
+      - 'core/src/canonical.ts'
+      - 'core/test/qpa-canonical.test.ts'
+      - '.github/workflows/qpa-canonical.yml'
+permissions:
+  contents: read
+jobs:
+  canonical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Replay source and verify synchronized mirror
+        run: |
+          set -euo pipefail
+          node --version
+          node core/formal/canonical-replay.mjs
+          cmp core/src/canonical.ts app/blue_modules/qproof/core/canonical.ts
+          node --input-type=module -e "import {readFileSync as r} from 'node:fs'; import {createHash} from 'node:crypto'; const m=JSON.parse(r('app/blue_modules/qproof/core/MANIFEST.json','utf8')); if(createHash('sha256').update(r('core/src/canonical.ts')).digest('hex')!==m['canonical.ts'])process.exit(1);"
+      - name: Install pinned Lean and verify context framing
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          export PATH="$RUNNER_TEMP/lean-4.19.0-linux/bin:$PATH"
+          lean --version
+          if grep -nE '\b(sorry|admit|axiom)\b' core/formal/Context.lean; then exit 1; fi
+          lean core/formal/Context.lean | tee "$RUNNER_TEMP/Context.log"
+          if grep -Ei 'sorryAx|declaration uses.*sorry' "$RUNNER_TEMP/Context.log"; then exit 1; fi
+      - name: Native core suite and typecheck
+        working-directory: core
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm test
+          npm run typecheck
