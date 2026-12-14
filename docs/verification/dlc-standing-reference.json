@@ -1,0 +1,25 @@
+{
+  "checks": 410,
+  "groups": {
+    "bounded_semantics": 248,
+    "budget": 1,
+    "conservation": 126,
+    "order": 3,
+    "pins": 3,
+    "real_slh": 7,
+    "refund": 4,
+    "schema": 8,
+    "scope": 10
+  },
+  "limitations": [
+    "single oracle, enumerated outcomes, height-only schedule",
+    "caller-pinned terms and funding amount",
+    "no DLC TLV or adaptor signature verification",
+    "no live chain, OTS, transaction or custody verification",
+    "local delivered evidence only"
+  ],
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+  "oracle_der_bytes": 50,
+  "oracle_signature_bytes": 17088,
+  "status": "REFERENCE_PASS"
+}
