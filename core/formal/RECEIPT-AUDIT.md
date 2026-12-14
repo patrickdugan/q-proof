@@ -1,6 +1,6 @@
 # QPA-04: receipt binding, key derivation and recovery review
 
-**Status: source review complete; new CI gates pending.** Baseline: `a87198d203ce30a7cd6c1361e1fa200554266688`. This is an independent audit of the existing Q-Proof protocol. No runtime source or wire format changes. The tests use public synthetic entropy and fake-chain funding exclusively. They do not involve real coins.
+**Status: PASS. Six Lean declarations, 55 core tests, 13 companion tests and both TypeScript checks passed.** Baseline: `a87198d203ce30a7cd6c1361e1fa200554266688`. This is an independent audit of the existing Q-Proof protocol. No runtime source or wire format changes. The tests use public synthetic entropy and fake-chain funding exclusively. They do not involve real coins.
 
 ## Source contract
 
@@ -12,9 +12,9 @@
 ## Independent and native regression gates
 
 1. Native Node/OpenSSL HKDF and SHA-384 identity oracle; direct pinned noble PQ primitive cross-check for two synthetic seeds and both algorithms. Checks exact DER and identifiers, deterministic signatures, canonical encoding and both verification interfaces. This is an independent HKDF/hash check plus a shared-primitive wrapper differential, not independent PQ primitive validation.
-2. Actual receipt admission for five formats, all three supported network labels, and both signature paths where implemented. For each algorithm the plan admits 17 positive cases and rejects 34 cross-network presentations, with claim and signature mutations. The independent oracle computes binding text, Bitcoin message digest and receipt fingerprint/stamp digest using native SHA-256/SHA3-256; BIP-322 signing uses the existing helper, so the BIP-322 sighash has not yet been independently reproduced.
+2. Actual receipt admission for five formats, all three supported network labels, and both signature paths where implemented. For each algorithm the executed matrix admitted 17 positive cases and rejected 34 cross-network presentations and 107 claim/signature mutations. Across both algorithms: 34 accepted, 68 cross-network rejections and 214 mutation rejections. The independent oracle computes binding text, Bitcoin message digest and receipt fingerprint/stamp digest using native SHA-256/SHA3-256; BIP-322 signing uses the existing helper, so the BIP-322 sighash has not yet been independently reproduced.
 3. Companion recovery checks for exact entropy, stable algorithm-tagged identity, deterministic signature and per-outpoint salt. The test shows that the same words select two different identities depending on the algorithm and the default selects SLH-DSA. It does not test real OS key storage or backup UI.
-4. Six Lean candidate declarations cover outpoint/network binding and collision/forgery-conditional exact pair authorization. The abstract encoding uses natural numbers; no assertion that a finite hash is globally injective is made. The authorization ledger theorem assumes an explicit no-forgery relation and no collision for the compared observations. The model is not a mechanized refinement of the TypeScript or a proof of FIPS primitives.
+4. Six kernel-checked Lean declarations cover outpoint/network binding and collision/forgery-conditional exact pair authorization. The abstract encoding uses natural numbers; no assertion that a finite hash is globally injective is made. The authorization ledger theorem assumes an explicit no-forgery relation and no collision for the compared observations. The model is not a mechanized refinement of the TypeScript or a proof of FIPS primitives.
 
 ## Maintainer-facing critique
 
@@ -35,4 +35,4 @@
 lean core/formal/ReceiptBinding.lean
 ```
 
-CI uses checksum-pinned Lean 4.19.0 and upstream package lockfiles. See the workflow and actual checked job logs for results. QPA-02 and QPA-03 are separate fork branches. No release certification, upstream submission or deployment is implied.
+CI uses checksum-pinned Lean 4.19.0 and upstream package lockfiles. The first run [49275635793](https://github.com/patrickdugan/q-proof/actions/runs/49275635793) failed at Lean parsing because `matches` is reserved. The identifier-only fix preserves the statements. The independently inspected successful push [run 49275710681](https://github.com/patrickdugan/q-proof/actions/runs/49275710681), job 151605211550, tested `95af424ce2ae9030f76a6ba1b1ac9f29a40caf6a`. All six declarations reported no axiom dependencies, with the cryptographic hypotheses explicit as parameters; 55/55 core and 13/13 companion tests passed, as did both TypeScript checks. QPA-02 and QPA-03 are separate fork branches. No release certification, upstream submission or deployment is implied.
