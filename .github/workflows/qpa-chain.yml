@@ -1,0 +1,60 @@
+name: QPA-06 chain audit
+on:
+  push:
+    branches: [research/qpa-06-chain]
+  pull_request:
+    paths:
+      - 'core/formal/Chain.lean'
+      - 'core/formal/CHAIN-AUDIT.md'
+      - 'core/src/headers.ts'
+      - 'core/src/spv.ts'
+      - 'core/src/policy.ts'
+      - 'core/test/qpa-chain*.test.ts'
+      - 'core/test/core.test.ts'
+      - '.github/workflows/qpa-chain.yml'
+permissions:
+  contents: read
+jobs:
+  chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check synchronized core mirror
+        run: |
+          set -euo pipefail
+          for f in headers.ts spv.ts policy.ts; do cmp "core/src/$f" "app/blue_modules/qproof/core/$f"; done
+          node --input-type=module -e "import {readFileSync as r} from 'node:fs'; import {createHash} from 'node:crypto'; const m=JSON.parse(r('app/blue_modules/qproof/core/MANIFEST.json','utf8')); for(const f of ['headers.ts','spv.ts','policy.ts'])if(createHash('sha256').update(r('core/src/'+f)).digest('hex')!==m[f])process.exit(1);"
+      - name: Check pinned Lean chain contracts
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          export PATH="$RUNNER_TEMP/lean-4.19.0-linux/bin:$PATH"
+          lean --version
+          if grep -nE '\b(sorry|admit|axiom)\b' core/formal/Chain.lean; then exit 1; fi
+          lean core/formal/Chain.lean | tee "$RUNNER_TEMP/Chain.log"
+          if grep -Ei 'sorryAx|declaration uses.*sorry' "$RUNNER_TEMP/Chain.log"; then exit 1; fi
+      - name: Install pinned Bitcoin Core
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://bitcoincore.org/bin/bitcoin-core-31.3/bitcoin-31.3-x86_64-linux-gnu.tar.gz -o "$RUNNER_TEMP/core.tar.gz"
+          echo "864a06a5106e437a1b87b3c048cd7f14ee6140555262aae9d0e9e3b7bea87568  $RUNNER_TEMP/core.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/core.tar.gz" -C "$RUNNER_TEMP" bitcoin-31.3/bin/bitcoind bitcoin-31.3/bin/bitcoin-cli
+          "$RUNNER_TEMP/bitcoin-31.3/bin/bitcoind" --version
+          echo "QPA_BITCOIND=$RUNNER_TEMP/bitcoin-31.3/bin/bitcoind" >> "$GITHUB_ENV"
+          echo "QPA_BITCOIN_CLI=$RUNNER_TEMP/bitcoin-31.3/bin/bitcoin-cli" >> "$GITHUB_ENV"
+      - name: Install locked dependencies
+        run: |
+          set -euo pipefail
+          for pkg in core cloud; do (cd "$pkg" && npm ci --ignore-scripts); done
+      - name: Core tests with native regtest and typecheck
+        working-directory: core
+        run: |
+          set -euo pipefail
+          test -x "$QPA_BITCOIND" && test -x "$QPA_BITCOIN_CLI"
+          npm test
+          npm run typecheck
