@@ -1,0 +1,25 @@
+{
+  "status": "SYMBOLIC_REFERENCE_PASS",
+  "checks": 462,
+  "groups": {
+    "baseline": 11,
+    "scope": 10,
+    "invalid": 14,
+    "checkpoint": 4,
+    "retention": 7,
+    "budget": 2,
+    "subset": 32,
+    "permutation": 326,
+    "conservation": 5,
+    "conflict_monotone": 51
+  },
+  "scope": "fixed funding, fixed unanimous roster, bounded local archive",
+  "limitations": [
+    "symbolic certificate oracle and identifiers",
+    "no real signatures or timestamp proofs",
+    "no persistence or rollback-resistant storage",
+    "root recognition and identity mapping are external premises",
+    "no chain spend, custody or recovery verdict",
+    "no unseen-suffix or global conflict guarantee"
+  ]
+}

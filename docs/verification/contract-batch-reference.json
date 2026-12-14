@@ -1,0 +1,66 @@
+{
+  "checks": 71,
+  "groups": {
+    "batch_crypto": 6,
+    "direct_crypto": 8,
+    "head_only": 4,
+    "history": 14,
+    "manifest": 7,
+    "manifest_signed_wrong": 7,
+    "scope": 7,
+    "signature_size": 5,
+    "successor": 2,
+    "terminal": 2,
+    "votes": 9
+  },
+  "limits": [
+    "synthetic two-key unanimous roster and independently pinned prior state",
+    "full batch disclosed and approved after its contents are known",
+    "no durable journal, chain, timestamp, identity or standing verification",
+    "no selective disclosure, spend authority, or production wire format"
+  ],
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+  "rows": [
+    {
+      "batch_manifest_bytes": 617,
+      "batch_signature_and_manifest_bytes": 34793,
+      "batch_signature_bytes": 34176,
+      "direct_signature_bytes": 34176,
+      "states": 1,
+      "transcript_bytes": 342
+    },
+    {
+      "batch_manifest_bytes": 617,
+      "batch_signature_and_manifest_bytes": 34793,
+      "batch_signature_bytes": 34176,
+      "direct_signature_bytes": 136704,
+      "states": 4,
+      "transcript_bytes": 1365
+    },
+    {
+      "batch_manifest_bytes": 618,
+      "batch_signature_and_manifest_bytes": 34794,
+      "batch_signature_bytes": 34176,
+      "direct_signature_bytes": 546816,
+      "states": 16,
+      "transcript_bytes": 5464
+    },
+    {
+      "batch_manifest_bytes": 618,
+      "batch_signature_and_manifest_bytes": 34794,
+      "batch_signature_bytes": 34176,
+      "direct_signature_bytes": 2187264,
+      "states": 64,
+      "transcript_bytes": 21880
+    },
+    {
+      "batch_manifest_bytes": 619,
+      "batch_signature_and_manifest_bytes": 34795,
+      "batch_signature_bytes": 34176,
+      "direct_signature_bytes": 8749056,
+      "states": 256,
+      "transcript_bytes": 87701
+    }
+  ],
+  "status": "SIGNED_BATCH_REFERENCE_PASS"
+}

@@ -1,0 +1,48 @@
+{
+  "status": "FINITE_CHECK_PASS",
+  "checks": 18084,
+  "groups": {
+    "intersection_lower_bound": 17568,
+    "sharp_intersection": 36,
+    "availability": 204,
+    "honest_overlap": 204,
+    "joint_feasibility": 36,
+    "feasible_range": 36
+  },
+  "examples": [
+    {
+      "n": 2,
+      "f": 1,
+      "feasible_thresholds": []
+    },
+    {
+      "n": 3,
+      "f": 1,
+      "feasible_thresholds": []
+    },
+    {
+      "n": 4,
+      "f": 1,
+      "feasible_thresholds": [
+        3
+      ]
+    },
+    {
+      "n": 7,
+      "f": 2,
+      "feasible_thresholds": [
+        5
+      ]
+    }
+  ],
+  "assumptions": [
+    "fixed distinct membership",
+    "at most f members may equivocate or withhold",
+    "honest members never approve incompatible states at the same slot and preserve that rule across restarts",
+    "exact common state scope; availability counts responsive honest members, not network liveness"
+  ],
+  "limits": [
+    "n at most 8 in executable enumeration",
+    "no cryptographic, chain or distributed protocol verification"
+  ]
+}
