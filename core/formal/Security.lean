@@ -19,10 +19,11 @@ theorem same_universe_unique {V U : Nat → Nat → Prop}
     (hb : Stands V U cut funding b g) : a = b := by
   obtain ⟨c, f, hc, hf, hv, hm, ht, hfund, hr, hu⟩ := ha
   obtain ⟨d, e, hd, he, gv, gm, gt, gfund, gr, gu⟩ := hb
-  by_contra ne
-  have x := hr b g (Ne.symm ne) gv
-  have y := gr a h ne hv
-  omega
+  by_cases ne : a = b
+  · exact ne
+  · have x := hr b g (Ne.symm ne) gv
+    have y := gr a h ne hv
+    exact False.elim (by omega : False)
 
 theorem historical_cutoff_no_takeover {V U : Nat → Nat → Prop}
     {cut funding : Option Nat} {compromise k h c : Nat}
@@ -74,14 +75,14 @@ theorem different_effective_views_can_disagree :
   constructor
   · refine owner_stands_given_all_guards ⟨rfl, rfl⟩ ?_ (by decide) (by decide) ?_ ?_
     · intro t ht
-      omega
+      rw [ht.2]
     · intro j t ne ht
       exact False.elim (ne ht.1)
     · intro j t _ impossible
       exact False.elim impossible
   · refine owner_stands_given_all_guards ⟨rfl, rfl⟩ ?_ (by decide) (by decide) ?_ ?_
     · intro t ht
-      omega
+      rw [ht.2]
     · intro j t ne ht
       exact False.elim (ne ht.1)
     · intro j t _ impossible
