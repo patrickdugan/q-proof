@@ -1,6 +1,6 @@
 # Q-Proof Pledge
 
-David Chaum, [date of publication]
+David Chaum, 13 December 2026
 
 I hereby irrevocably promise and covenant not to assert, or authorize anyone to assert, any Q-Proof patent or other intellectual property right I hold now or in the future against anyone for making, using, offering, selling, importing or sharing Q-Proof, on these terms:
 
