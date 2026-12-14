@@ -1,5 +1,7 @@
 # Taproot adjunct: Astra qualification handoff
 
+> Historical preparation notes. See the [current opt-in protocol](TAPROOT-STANDING.md) and [verification report](TAPROOT-QUALIFICATION.md) for the subsequent implementation, tests and remaining limits.
+
 Status: REFERENCE_REPLAY_PASS / TYPESCRIPT_STAGED_SYNTAX_PASS / RUNTIME_UNQUALIFIED.
 
 This is a generic Q-Proof extension in the contributor fork of timechainimmortality/q-proof. It has no QproofVM, EspressoVM, BitVM, bridge or proof-backend dependency. The upstream base is 6ba3979066d9c4773f98c1cbf34d3df65dbbedb6; the staged implementation and tests are at 468d511992a83f8b29b98b5c8aa1661695a28509. The existing production entry point, Type B/C formats, standing algorithm and wallet/explorer code are unchanged.

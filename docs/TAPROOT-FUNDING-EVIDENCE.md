@@ -1,5 +1,7 @@
 # Taproot adjunct: separately signed funding evidence
 
+> Historical preparation notes. See the [current opt-in protocol](TAPROOT-STANDING.md) and [verification report](TAPROOT-QUALIFICATION.md) for the subsequent implementation, tests and remaining limits.
+
 Status: PINNED_FUNDING_SIGNATURE_REFERENCE_PASS. This follow-up to [TAPROOT-ADJUNCT.md](TAPROOT-ADJUNCT.md) uses actual FIPS 205 SLH-DSA-SHA2-128f signatures with OpenSSL 3.5.5 and synthetic ephemeral keys. It is a design experiment, independent of any contract VM.
 
 ## Candidate signed statement

@@ -1,5 +1,7 @@
 # Proposal: a Taproot standing adjunct
 
+> Historical preparation notes. See the [current opt-in protocol](TAPROOT-STANDING.md) and [verification report](TAPROOT-QUALIFICATION.md) for the subsequent implementation, tests and remaining limits.
+
 Status: experimental reference model for discussion. No change to receipt v1–v5, custody v1–v3, the wallet or core verification rules is proposed for immediate merge.
 
 ## Purpose
