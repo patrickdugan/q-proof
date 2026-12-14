@@ -212,8 +212,7 @@ def run():
                     if alloc is not None: ok('conservation',sum(v['sats'] for v in alloc['payouts'])+alloc['fee_reserve_sats']==t['funding_sats'])
         return {'status':'REFERENCE_PASS','checks':sum(groups.values()),'groups':groups,'oracle_signature_bytes':len(a['signature']),
                 'oracle_der_bytes':len(der),'openssl':ssl('version').decode().strip(),
-                'limitations':['single oracle, enumerated outcomes, height-only schedule','caller-pinned terms and funding amount',
-                'no DLC TLV or adaptor signature verification','no live chain, OTS, transaction or custody verification','local delivered evidence only']}
+                'limitations':['single oracle, enumerated outcomes, height-only schedule','caller-pinned terms and funding amount','no DLC TLV or adaptor signature verification','no live chain, OTS, transaction or custody verification','local delivered evidence only']}
 
 
 if __name__=='__main__':
