@@ -1,0 +1,104 @@
+{
+  "upstreamCommit": "a87198d203ce30a7cd6c1361e1fa200554266688",
+  "upstreamBlob": "3877e41be72a438df747a78bfcbd2a25d2359caa",
+  "candidateSha256": "794e52d961f2eab6f6aca895b8e54461afde90abc18d964e3249e174ccec4eb9",
+  "execution": "Exact functions with TypeScript type annotations removed, JavaScript isolated runtime; native TS and standalone Node CI pending",
+  "status": "PASS",
+  "validEncodingComparisons": 2853,
+  "roundtrips": 2853,
+  "memberOrderChecks": 2304,
+  "distinctCanonicalEncodings": 2798,
+  "observedCollisions": 0,
+  "boundaryCases": [
+    {
+      "name": "sparse array",
+      "baselineRejected": true,
+      "candidateRejected": true
+    },
+    {
+      "name": "decorated dense array",
+      "baselineRejected": true,
+      "candidateRejected": true
+    },
+    {
+      "name": "sparse plus extra enumerable member",
+      "baselineRejected": false,
+      "candidateRejected": true
+    },
+    {
+      "name": "unpaired high surrogate member name",
+      "baselineRejected": false,
+      "candidateRejected": true
+    },
+    {
+      "name": "unpaired low surrogate member name",
+      "baselineRejected": false,
+      "candidateRejected": true
+    },
+    {
+      "name": "unpaired surrogate value",
+      "baselineRejected": true,
+      "candidateRejected": true
+    },
+    {
+      "name": "unsafe integer",
+      "baselineRejected": true,
+      "candidateRejected": true
+    },
+    {
+      "name": "negative zero",
+      "baselineRejected": true,
+      "candidateRejected": true
+    },
+    {
+      "name": "noninteger",
+      "baselineRejected": true,
+      "candidateRejected": true
+    },
+    {
+      "name": "oversize array",
+      "baselineRejected": true,
+      "candidateRejected": true
+    },
+    {
+      "name": "oversize record",
+      "baselineRejected": true,
+      "candidateRejected": true
+    },
+    {
+      "name": "excess nesting",
+      "baselineRejected": true,
+      "candidateRejected": true
+    },
+    {
+      "name": "reserved member",
+      "baselineRejected": true,
+      "candidateRejected": true
+    },
+    {
+      "name": "plain record",
+      "baselineShapeAccepted": true,
+      "candidateShapeAccepted": true
+    },
+    {
+      "name": "null prototype",
+      "baselineShapeAccepted": true,
+      "candidateShapeAccepted": true
+    },
+    {
+      "name": "record with wrong keys",
+      "baselineShapeAccepted": false,
+      "candidateShapeAccepted": false
+    },
+    {
+      "name": "class instance",
+      "baselineShapeAccepted": true,
+      "candidateShapeAccepted": false
+    },
+    {
+      "name": "nonenumerable member substitution",
+      "baselineShapeAccepted": true,
+      "candidateShapeAccepted": false
+    }
+  ]
+}
