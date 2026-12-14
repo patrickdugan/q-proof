@@ -4,7 +4,7 @@ Q-Proof lets wallets check a second signature.
 
 Q-Proof is a wallet overlay: it adds no token, no sidechain and no fork; it works with Bitcoin's miners and full nodes as they are, alongside the wallet you already use.
 
-**Use it today.** The Q-Proof app runs on iPhone and Android. [Install it](docs/INSTALL.md), enter the address that holds your coin, copy the short message the app makes for it, sign that message in the wallet you already use, and paste the signature back into the app. That ties your coin to its post-quantum shadow key. Once the app has that commitment's fingerprint timestamped in a Bitcoin block six deep, it marks the coin Protected.
+**Use it today.** The Q-Proof app runs on iPhone and Android. [Install it](docs/INSTALL.md), enter the address that holds your coin, copy the short message the app makes for it, sign that message in the wallet you already use, and paste the signature back into the app. That ties your coin to its post-quantum shadow key. The app checks the commitment's signatures, the Bitcoin timestamp and its confirmation depth, the funding transaction, and its local standing policy before showing the coin as Protected.
 
 **The video.** David Chaum gifts Q-Proof to the Bitcoin community in this video, giving the code under the MIT license and giving the Q-Proof Pledge. [Watch it](https://github.com/timechainimmortality/q-proof/releases/tag/handoff-video). The post, the reply and the words of the video are kept in [ANNOUNCEMENT.md](ANNOUNCEMENT.md).
 
@@ -36,7 +36,9 @@ Protecting Bitcoin matters to me. As the poster child for decentralization, Bitc
 
 The Q-Proof standing convention is a decentralized social convention that buyers and sellers choose to honor. A committed coin has standing when its proof traces back to a commitment whose Bitcoin timestamp was settled before its Bitcoin private key was exposed. Wallets that check a coin's record flag a spend without the matching shadow signature. A coin offered with no proof shows no standing, whether it was never committed or its proof was withheld; the buyer decides whether to take it. Buyers and the market decide each coin's value, and therefore its liquidity.
 
-A coin can have more than one commitment with standing, for example when an owner who lost the app commits the coin again. Once a receiver settles on a Q-Day, every commitment with valid signatures whose timestamp settled before it is equally valid, and the existence of more than one does no harm. An owner who loses the app, or the phone it ran on, can move the coin to a fresh address of their own before Q-Day and commit it there; the earlier shadow keys then guard a spent coin.
+A coin can have more than one historical commitment, for example when an owner who lost the app commits the coin again. Receivers may choose which convention to honor for commitments with valid signatures and timestamps settled before their Q-Day.
+
+The current [core verifier](core/CORE.md) implements a specific standing policy. It selects the earliest eligible shadow key among the receipts it checks for an output, with a tie between different keys left unresolved. A valid historical commitment therefore need not receive standing under that policy. Making another commitment to the same output does not by itself replace its earlier shadow key in the current implementation. An owner who loses the app, or the phone it ran on, can move the coin to a fresh address of their own before Q-Day and commit it there, provided they still control the Bitcoin key.
 
 Q-Proof is maintained by standing convention: anyone may review, fix and release it, and users choose which versions to run.
 
