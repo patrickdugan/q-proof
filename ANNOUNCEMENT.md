@@ -7,9 +7,13 @@ The launch post and its reply on X, and the video, as published. This copy stays
 > Bitcoin: quantum computers or AI-found bugs may expose keys. Q-Proof ties committed coins to a post-quantum shadow key. Spends without its signature can still confirm; checking wallets flag them. Use it today — no fork. Bitcoiners, it's yours now.
 > github.com/timechainimmortality/q-proof
 
+[The post on X](https://x.com/chaumdotcom/status/2132255487320334845)
+
 ## The reply
 
 > Your wallet signs a line naming your shadow key, using Sign Message. The Q-Proof app never sees your Bitcoin private keys and can be air-gapped from them. Commitments are timestamped on the Timechain. Anyone can run the helper servers, which keep only fingerprints. My last word.
+
+[The reply on X](https://x.com/chaumdotcom/status/2132255489320947818)
 
 ## The video
 
