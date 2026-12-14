@@ -1,6 +1,6 @@
 # QPA-07: custody allocation, multi-sender accounting and shared proof DAG depth
 
-**Status: source review, candidate patch and independent qualification fixtures committed; CI pending.** Baseline `a87198d203ce30a7cd6c1361e1fa200554266688`. This branch remains directly based on upstream and does not introduce QproofVM or any new wire format. All receipt and transaction fixtures use public synthetic keys and a scriptable fake chain; they are not valid funded Bitcoin spends.
+**Status: PASS. Pinned upstream controls, 55/55 candidate core tests, TypeScript, synchronized source/hash checks and ten Lean declarations passed.** Baseline `a87198d203ce30a7cd6c1361e1fa200554266688`. This branch remains directly based on upstream and does not introduce QproofVM or any new wire format. All receipt and transaction fixtures use public synthetic keys and a scriptable fake chain; they are not valid funded Bitcoin spends.
 
 ## Multi-sender accounting: exact envelope
 
@@ -16,9 +16,9 @@ where max is componentwise. Its sum is min(max(a,b), sum(v)). The joint allocati
 
 Selecting at most one grant per output (or zero) from those two rows is bounded by the envelope. A transaction-level accounting rule additionally needs consistent chain/evidence views, authenticated grants, disjoint input sets, a unique chosen predecessor per input and explicit recipient semantics. No global conservation theorem follows for arbitrary signed graphs, and re-enrollment as a new Type B root requires a separate account of standing creation.
 
-The bounded replay checks 781 vectors of length zero through four with capacities 0 through 4 and every pair of totals 0 through 8 (63,261 cases). This is a pure arithmetic differential against a prefix-sum oracle, together with exact envelope and gap equations.
+The executed bounded replay checks 781 vectors of length zero through four with capacities 0 through 4 and every pair of totals 0 through 8 (63,261 cases). This is a pure arithmetic differential against a prefix-sum oracle, together with exact envelope and gap equations. All 63,261 cases passed. In this deliberately small exhaustive grid, componentwise sums exceed an output capacity in 47,724 cases; the envelope carries less than the joint row in 31,207 cases. These counts describe the chosen grid, not a frequency estimate for real payments.
 
-The signed synthetic multi-sender case has input values 4,000 and 6,000, and output capacities 6,000 and 3,900. The verifier's separate rows are expected to be [4,000,0] and [6,000,0]. They are legitimate per-link reports under the present specification. A sum of reports would exceed the first output's capacity; the joint row is [6,000,3,900]. The continuation fixture uses one authenticated grant per input and follows a single proof. This documents an accounting/availability limitation, not evidence that a production wallet credits the summed amount.
+The signed synthetic multi-sender case has input values 4,000 and 6,000, and output capacities 6,000 and 3,900. The executed verifier produced separate rows [4,000,0] and [6,000,0]. They are legitimate per-link reports under the present specification. A sum of reports would exceed the first output's capacity; the joint row is [6,000,3,900]. The continuation fixture uses one authenticated grant per input and follows a single proof; 5,900 sats of standing were verified on its next output. This documents an accounting/availability limitation, not evidence that a production wallet credits the summed amount.
 
 ### Caller inventory
 
@@ -35,11 +35,11 @@ The upstream comments state that each custody path contains at most policy.maxDe
 
 The candidate patch counts the presented link in the depth budget, checks the prefix before memo lookup, and checks prefix plus cached relative subtree depth on reuse. The final computed depth is also checked. Each signed record remains evaluated at most once per invocation; the depth check is per reference path. The unchanged work-budget check remains separate. The precise semantics now match the documented maximum number of links, which is a stricter boundary than the old off-by-one behavior.
 
-The regression uses a genuine signed four-link path with a shallow sibling reference to the same ancestor, built on fake headers. It reverses input order and varies limits 1 through 5. CI also executes the same fixture against the original Git-blob-pinned custody source, then restores the patch and runs the full suite. Baseline behavior is recorded rather than silently overwritten. This does not require real wallet keys or network access.
+The regression uses a genuine signed four-link path with a shallow sibling reference to the same ancestor, built on fake headers. It reverses input order and varies limits 1 through 5. CI also executes the same fixture against the original Git-blob-pinned custody source, then restores the patch and runs the full suite. Baseline behavior is recorded rather than silently overwritten. The pinned upstream source accepted the four-link path at limit 2 when the shallow branch was visited first, rejected it with the reverse order, and accepted both orders at limit 3. The patched source rejected both orders at limits 1–3 and accepted both at limits 4–5. Low work-budget rejection remained intact. This does not require real wallet keys or network access.
 
 ## Formal scope
 
-`Custody.lean` has ten candidate declarations: per-output monotonicity, componentwise max, exact allocation sum, vector envelope equality, selected-vector budget, loss, a bounded arithmetic witness, and relative depth obligations. The selected-vector theorem assumes its componentwise bound and does not prove authenticated compatibility, completeness, transaction consensus, or full TypeScript refinement. A separate multi-sender protocol decision is needed before strengthening THM 3 into a transaction-wide theorem. `as_of_height` is presently a conservative maximum over positive predecessor evidence at the link level, rather than a demonstrated exact per-output root attribution.
+`Custody.lean` has ten kernel-checked declarations: per-output monotonicity, componentwise max, exact allocation sum, vector envelope equality, selected-vector budget, loss, a bounded arithmetic witness, and relative depth obligations. The selected-vector theorem assumes its componentwise bound and does not prove authenticated compatibility, completeness, transaction consensus, or full TypeScript refinement. A separate multi-sender protocol decision is needed before strengthening THM 3 into a transaction-wide theorem. `as_of_height` is presently a conservative maximum over positive predecessor evidence at the link level, rather than a demonstrated exact per-output root attribution.
 
 ## Reproduce
 
@@ -51,3 +51,7 @@ lean core/formal/Custody.lean
 ```
 
 The CI workflow checks synchronized app source and SHA-256 manifest, the pinned baseline controls, the candidate full test suite, and the checksum-pinned Lean 4.19.0 kernel. The baseline source is temporarily restored only in a disposable CI checkout. Generated application bundles are not changed. No upstream submission, merge or production deployment is implied.
+
+## Executed CI evidence
+
+The independently inspected [push run 49307419975](https://github.com/patrickdugan/q-proof/actions/runs/49307419975), job 151715525500, passed at commit `c8740617ab9bd905e10628dcff6f9b08a299c289`. The upstream source replay passed 3/3 expected baseline controls; the candidate suite passed 55/55 with zero skips, including all 63,261 arithmetic cases and signed fixtures. TypeScript and the app mirror/hash check passed. All ten Lean declarations compiled under 4.19.0; two report no axiom dependencies, eight use only `propext` and `Quot.sound`. No `sorryAx`. The independent tests use the real upstream signature and custody functions against fake-chain observations, not an actual Bitcoin consensus replay.
