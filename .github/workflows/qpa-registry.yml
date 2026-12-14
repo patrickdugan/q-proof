@@ -1,0 +1,69 @@
+name: QPA-08 registry audit
+on:
+  push:
+    branches: [research/qpa-08-registry]
+  pull_request:
+    paths:
+      - 'core/formal/Registry.lean'
+      - 'core/formal/REGISTRY-AUDIT.md'
+      - 'core/src/registry.ts'
+      - 'app/blue_modules/qproof/registry.ts'
+      - 'core/test/qpa-registry.test.ts'
+      - '.github/workflows/qpa-registry.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check synchronized core source and manifest
+        run: |
+          set -euo pipefail
+          cmp core/src/registry.ts app/blue_modules/qproof/core/registry.ts
+          node --input-type=module -e "import {readFileSync as r} from 'node:fs'; import {createHash} from 'node:crypto'; const m=JSON.parse(r('app/blue_modules/qproof/core/MANIFEST.json','utf8')); if(createHash('sha256').update(r('core/src/registry.ts')).digest('hex')!==m['registry.ts'])process.exit(1);"
+      - name: Check pinned Lean registry contracts
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          export PATH="$RUNNER_TEMP/lean-4.19.0-linux/bin:$PATH"
+          lean --version
+          if grep -nE '\b(sorry|admit|axiom)\b' core/formal/Registry.lean; then exit 1; fi
+          lean core/formal/Registry.lean | tee "$RUNNER_TEMP/Registry.log"
+          if grep -Ei 'sorryAx|declaration uses.*sorry' "$RUNNER_TEMP/Registry.log"; then exit 1; fi
+      - name: Install locked dependencies
+        run: |
+          set -euo pipefail
+          for pkg in core cloud; do (cd "$pkg" && npm ci --ignore-scripts); done
+      - name: Reproduce pinned upstream behavior
+        run: |
+          set -euo pipefail
+          git show a87198d203ce30a7cd6c1361e1fa200554266688:core/src/registry.ts > "$RUNNER_TEMP/baseline.ts"
+          test "$(git hash-object "$RUNNER_TEMP/baseline.ts")" = bc9adc17fcf0cb0ccf263d143bc4ce65f02be1b3
+          cp core/src/registry.ts "$RUNNER_TEMP/candidate.ts"
+          trap 'cp "$RUNNER_TEMP/candidate.ts" core/src/registry.ts' EXIT
+          cp "$RUNNER_TEMP/baseline.ts" core/src/registry.ts
+          (cd core && QPA_EXPECT_BASELINE=1 node --import tsx --test test/qpa-registry.test.ts)
+      - name: Candidate core suite and typecheck
+        working-directory: core
+        run: |
+          set -euo pipefail
+          npm test
+          npm run typecheck
+      - name: Rebuild deployment assets locally (no deployment)
+        run: |
+          set -euo pipefail
+          (cd cloud && npm run build)
+          (cd explorer && npm run build)
+      - name: Cloud producer and compatibility suite
+        working-directory: cloud
+        run: |
+          set -euo pipefail
+          npm test
+          npm run typecheck
