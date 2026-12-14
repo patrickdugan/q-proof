@@ -62,8 +62,8 @@ test('real SLH signatures bind independently pinned setup, actual transaction an
   const f = signedFixture();
   const verify = (e: unknown, pin = f.pin, hex = f.tx.toHex()) => verifyPinnedTaprootFunding(e, pin, hex);
   const checked = verify(f.e);
-  assert.equal(checked.ok, true);
   if (!checked.ok) throw new Error(checked.reason);
+  assert.equal(checked.ok, true);
   assert.match(checked.stamp_digest, /^[a-f0-9]{64}$/);
   assert.deepEqual(verify({ ...f.e, statement: Object.fromEntries(Object.entries(f.statement).reverse()) }), checked);
   const statements = [
