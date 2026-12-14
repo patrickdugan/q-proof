@@ -1,0 +1,19 @@
+{
+  "checks": 39,
+  "groups": {
+    "bip322_public": 2,
+    "bip327_invalid": 5,
+    "bip327_valid": 5,
+    "bip341": 2,
+    "participant_policy": 7,
+    "profile": 18
+  },
+  "limitations": [
+    "verification only; no private-key operations",
+    "BIP322 explicit simple key path only",
+    "no valid explicit SIGHASH_ALL fixture tested",
+    "BIP327 public aggregation and tweaks only",
+    "no Q-Proof receipt, identity enrollment, chain or standing verification"
+  ],
+  "status": "PUBLIC_REFERENCE_PASS"
+}
