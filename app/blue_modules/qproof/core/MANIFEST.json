@@ -2,7 +2,7 @@
   "address-types.ts": "d92d39e88b4923c2c44ac5d264d10dca0f78e8600dc8c0392a31e13be18f1312",
   "anchor.ts": "86225ecdc7be1bfe2e9c60f5b67478202658e80870b6e265056e69cc9fc92c81",
   "canonical.ts": "b5b429524e58fff934cc0345c9b44112073007b4652a45894c0ee979494fecad",
-  "custody.ts": "e7feff0eced507dffb9c21ccdffaaa1867d26c1b117611cb983f0eefff9eed95",
+  "custody.ts": "ab148d72adffbd5e7185696c30ed20dfc4417b18512a1d773fdd7af8887a0915",
   "ecc.ts": "4820346fb55dad18a49bf1bddd193b4e0b66577b89b8dba6bdfbee2b05194e2d",
   "hash.ts": "b7b3fb6260ad5a745ba2ef0eec22139abb8de80c4bb1252a7b7c8fa3eb34ac89",
   "headers.ts": "bcaa140623dd2e2a4d8a09472d2c4b30606c1140fe17e1539b89b8fdae757c5a",

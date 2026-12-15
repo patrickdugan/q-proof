@@ -226,7 +226,7 @@ export async function verifyCustody(
         const index = spent.indexOf(input.txid + ':' + input.vout);
         if (index <= lastIndex) return { ok: false, reason: 'Inputs must be spent by the transaction, in its input order' };
         lastIndex = index;
-        const owned = await ownership(input, senderId, depth);
+        const owned = await ownership(input, senderId, depth, txd.conf >= policy.minConfirmations ? txd.height : null);
         if ('reason' in owned) return { ok: false, reason: owned.reason };
         if (owned.value !== input.value_sats) return { ok: false, reason: 'Input value does not match its proof' };
         claimed += owned.claimed;
@@ -252,7 +252,8 @@ export async function verifyCustody(
     return run;
   };
 
-  const ownership = async (input: CustodyInput, senderId: string, depth: number): Promise<Owned | Fail> => {
+  /** @param spendHeight the block confirming the transaction that spends `input` (minConfirmations deep), or null */
+  const ownership = async (input: CustodyInput, senderId: string, depth: number, spendHeight: number | null): Promise<Owned | Fail> => {
     if (!charge()) return { ok: false, reason: 'Verification budget exhausted' };
     const p = await source.proof(input.proof);
     let digest: string;
@@ -267,8 +268,17 @@ export async function verifyCustody(
       if (!sig.ok) return { ok: false, reason: 'Receipt: ' + sig.reason };
       if (sig.key_id !== senderId) return { ok: false, reason: 'Receipt names another shadow key' };
       const candidates = await source.receiptsFor(c.txid, c.vout);
-      const funded = txd.conf >= policy.minConfirmations;
-      const v = await rootStanding(p.receipt, txd.hex, txd.height, candidates, policy.network !== 'mainnet' && source.anchorHeaders ? source.anchorHeaders : source.headers, policy, charge);
+      let funded = txd.conf >= policy.minConfirmations;
+      let fundingHeight = txd.height;
+      // The verifier's block record starts at its checkpoint, so a coin confirmed before it has no Merkle proof here
+      // (issue #2). A confirmed transaction that spends this exact txid proves Bitcoin confirmed it first, at or below
+      // the spend's block: the spend's own Merkle proof binds the txid, and the body is checked to hash to that txid.
+      if (fundingHeight === null && spendHeight !== null) {
+        let id = '';
+        try { id = bitcoin.Transaction.fromHex(txd.hex).getId(); } catch { /* unreadable: no standing */ }
+        if (id === c.txid) { fundingHeight = spendHeight; funded = true; }
+      }
+      const v = await rootStanding(p.receipt, txd.hex, fundingHeight, candidates, policy.network !== 'mainnet' && source.anchorHeaders ? source.anchorHeaders : source.headers, policy, charge);
       if (v.reason === 'Verification budget exhausted') return { ok: false, reason: v.reason };
       const status: RootReport['status'] = v.status === 'standing' && !funded ? 'unconfirmed' : v.status;
       const stands = status === 'standing';
