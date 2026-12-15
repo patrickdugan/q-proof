@@ -14,3 +14,5 @@ export * from './custody';
 export * from './registry';
 export * from './ecc';
 export * from './address-types';
+export * from './history';
+export * from './history-mainnet';

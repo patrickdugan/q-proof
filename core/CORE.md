@@ -57,6 +57,7 @@ contribute standing.
 | INV 21 | policy values are checked; at least one confirmation is always required | policy.ts |
 | INV 22 | two transfers of the same coins by one sender, seen together, invalidate each other; other keys cannot veto | custody.ts |
 | INV 23 | a payee counts a grant only for an output that pays a script it controls | custody.ts |
+| INV 24 | a block before the checkpoint counts only through raw headers that link, hash by hash, back from a pinned block hash (one pinned every 2016 blocks); and a root whose own block cannot be shown counts as confirmed no later than a confirmed transaction that spends its exact txid | history.ts, custody.ts |
 
 ## Theorems
 

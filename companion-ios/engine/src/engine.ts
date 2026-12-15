@@ -25,7 +25,7 @@ import {
   type Coin as CompanionCoin, type CustodyBundle, type SignedSpend, type Network, type Proof, type Receipt,
 } from '../../../companion/src/companion';
 import {
-  TrustedHeaders, ValidatedHeaderChain, bitcoinParams, canonical, confirmations, custodyContext, custodyDigest, defaultPolicy, keyId, proofDigest, receiptDigest,
+  MAINNET_EPOCH_HASHES, PinnedHistory, TrustedHeaders, ValidatedHeaderChain, bitcoinParams, canonical, confirmations, custodyContext, custodyDigest, defaultPolicy, keyId, proofDigest, receiptDigest,
   bitcoinAttestations, prunedProof, rootStanding, shadowVerify, stampDigest, verifyAnchor,
   type ChainSource, type CustodyLink, type OutputClaim, type TxInclusion,
 } from '../../../core/src/index';
@@ -94,6 +94,11 @@ interface ChainData {
   anchor?: { tip: number; roots: Record<string, string> };
   /** Main network: every header above MAINNET_CHECKPOINT, in height order, hex. The engine validates them. */
   headers?: string[];
+  /**
+   * Main network, blocks before the checkpoint (issue #2): runs of raw headers, each from a block involved up to the
+   * next height that is a multiple of 2016 (historyRange gives the run to fetch). Checked against the pinned hashes.
+   */
+  history?: { start: number; headers: string[] }[];
 }
 /**
  * Main network: the checkpoint the wallet and the explorer pin (its hash read from two independent sources).
@@ -142,9 +147,17 @@ async function cleanAnchor(r: Receipt, chain: ChainData): Promise<{ anchor: { ty
   const again = await verifyAnchor({ ...bare, anchor } as Receipt, headers, depth);
   return again.ok && again.height === v.height ? { anchor, height: v.height } : null;
 }
+/** Serves PinnedHistory from the runs Swift or Kotlin supplied; a run it lacks is reported as missing. */
+const historyFetch = (d: ChainData) => async (start: number, count: number): Promise<string[]> => {
+  for (const r of d.history ?? []) {
+    if (!r || !Number.isSafeInteger(r.start) || !Array.isArray(r.headers)) continue;
+    if (r.start <= start && r.start + r.headers.length >= start + count) return r.headers.slice(start - r.start, start - r.start + count);
+  }
+  throw new Error('Headers not supplied');
+};
 const headersFrom = (d: ChainData) =>
   d.network === 'mainnet' && d.headers
-    ? validatedChain(d.headers)
+    ? new PinnedHistory(validatedChain(d.headers), MAINNET_CHECKPOINT.height, MAINNET_EPOCH_HASHES, historyFetch(d))
     : new TrustedHeaders(new Map(Object.entries(d.roots ?? {}).map(([h, r]) => [Number(h), fromHex(r, 32)])), d.tip);
 /** Headers for timestamps: the main network's on a test network when Swift or Kotlin supplied them. */
 const anchorHeadersFrom = (d: ChainData) =>
@@ -165,6 +178,12 @@ const api = {
   /** The height headers start above, and the 80-byte headers for a page of Esplora's block JSON. */
   mainnetCheckpoint() { return { height: MAINNET_CHECKPOINT.height }; },
   headersFromBlocks({ blocks }: { blocks: any[] }) { return blocks.map(headerFromBlock); },
+  /** Blocks before the checkpoint: the run of headers to fetch for `height` (to the next pinned block), or null. */
+  historyRange({ height }: { height: number }) {
+    if (!Number.isSafeInteger(height) || height < 0 || height >= MAINNET_CHECKPOINT.height) return { range: null };
+    const end = (Math.floor(height / 2016) + 1) * 2016;
+    return { range: { start: height, count: end - height + 1 } };
+  },
   /** Validates headers above the checkpoint; the tip they reach, or an error naming the first that fails. */
   validateHeaders({ headers }: { headers: string[] }) { return { tip: validatedChain(headers).tip }; },
   /** The block hash (display order) at a height of validated headers, or null; for checking a server's tip. */

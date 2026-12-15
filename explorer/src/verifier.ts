@@ -19,7 +19,7 @@
  *   block heights and the receipt's fingerprint are sent out, to Esplora and the registry.
  */
 import {
-  stampDigest, bitcoinAttestations, bundleSource, defaultPolicy, policyAsOf, fromHex, keyId, receiptDigest, ValidatedHeaderChain, switchToHeavier, verifyAnchor,
+  stampDigest, bitcoinAttestations, bundleSource, MAINNET_EPOCH_HASHES, PinnedHistory, defaultPolicy, policyAsOf, fromHex, keyId, receiptDigest, ValidatedHeaderChain, switchToHeavier, verifyAnchor,
   verifyCustody, verifyHead as coreVerifyHead, verifyInclusion, verifyReceiptSignatures,
   type ChainSource, type CustodyBundle, type HeaderSource, type Network, type Receipt,
 } from '../../core/src/index';
@@ -157,9 +157,30 @@ export class EsploraTrustedHeaders implements HeaderSource {
   }
 }
 
-/** Validated headers from the pinned checkpoint on the main network; trusted headers on test networks. */
+/** Raw 80-byte headers for heights from .. from + count - 1, ten blocks per Esplora request. Checked by the caller. */
+export function esploraHeaderRange(get: Get): (from: number, count: number) => Promise<string[]> {
+  return async (from, count) => {
+    const out: string[] = [];
+    for (let next = from; next < from + count; ) {
+      const top = Math.min(next + 9, from + count - 1);
+      const blocks: any[] = await get('/blocks/' + top);
+      const batch = blocks.filter(b => b.height >= next && b.height <= top).sort((x, y) => x.height - y.height);
+      if (!batch.length || batch[0].height !== next) throw new Error('Esplora skipped blocks');
+      for (const b of batch) out.push(headerFromBlock(b));
+      next += batch.length;
+    }
+    return out;
+  };
+}
+
+/**
+ * Validated headers from the pinned checkpoint on the main network, with blocks before it proved from the pinned
+ * hash of every 2016th block (core PinnedHistory, issue #2); trusted headers on test networks.
+ */
 export function headerSourceFor(get: Get, onProgress?: (done: number, total: number) => void): HeaderSource {
-  return NETWORK === 'mainnet' ? new EsploraHeaders(get, onProgress) : new EsploraTrustedHeaders(get);
+  return NETWORK === 'mainnet'
+    ? new PinnedHistory(new EsploraHeaders(get, onProgress), CHECKPOINT.height, MAINNET_EPOCH_HASHES, esploraHeaderRange(get))
+    : new EsploraTrustedHeaders(get);
 }
 
 /** Esplora as a core ChainSource. It holds no receipts or links, and never claims completeness. */

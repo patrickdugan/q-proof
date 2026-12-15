@@ -3,6 +3,8 @@ import * as electrum from '../BlueElectrum';
 import {
   confirmations,
   defaultPolicy,
+  MAINNET_EPOCH_HASHES,
+  PinnedHistory,
   policyAsOf,
   ValidatedHeaderChain,
   switchToHeavier,
@@ -154,9 +156,25 @@ class ElectrumTrustedHeaders implements HeaderSource {
   }
 }
 
+/** Raw headers for heights start .. start + count - 1 from the Electrum server, in batches of BATCH. Checked by the core. */
+async function electrumHeaderRange(start: number, count: number): Promise<string[]> {
+  if (!(await electrum.ensureConnected())) throw new Error('Not connected');
+  const out: string[] = [];
+  while (out.length < count) {
+    const got = await electrum.getBlockHeaders(start + out.length, Math.min(BATCH, count - out.length));
+    if (!Array.isArray(got) || !got.length) throw new Error('No headers');
+    out.push(...got);
+  }
+  return out;
+}
+
 let headers: HeaderSource | null = null;
 export function headerSource(): HeaderSource {
-  headers ??= activeNetwork() === 'mainnet' ? new ElectrumValidatedHeaders() : new ElectrumTrustedHeaders();
+  // Main network: blocks before the checkpoint are proved from the pinned hash of every 2016th block (core
+  // PinnedHistory, issue #2), with the headers fetched from the Electrum server and checked by the core.
+  headers ??= activeNetwork() === 'mainnet'
+    ? new PinnedHistory(new ElectrumValidatedHeaders(), MAINNET_CHECKPOINT.height, MAINNET_EPOCH_HASHES, electrumHeaderRange)
+    : new ElectrumTrustedHeaders();
   return headers;
 }
 
