@@ -1,0 +1,133 @@
+{
+  "campaign": "QPROOF-CONTRACTS-06",
+  "phase": "phase-b-storage",
+  "platform": "win32",
+  "node": "v24.19.0",
+  "dir_sync_mode": "windows-file-fsync-only",
+  "single_record_sizes_bytes": {
+    "qrf2_256_states": 122737,
+    "qrf2_3_states_overlap": 36194,
+    "qrf2_1_state_fork": 35508
+  },
+  "two_range_state05_fixture": {
+    "full_sqlite_baseline_bytes": 180224,
+    "checkpoint_local_pin_bytes": 859,
+    "checkpoint_authority_signed_bytes": 23736,
+    "layouts": {
+      "raw-qrf2": {
+        "storage_mode": "raw-qrf2",
+        "dir_sync_mode": "windows-file-fsync-only",
+        "range_count": 2,
+        "index_payload_bytes": 86896,
+        "archive_file_count": 2,
+        "archive_payload_bytes": 158931,
+        "sqlite_file_bytes": 106496,
+        "combined_logical_bytes": 265427,
+        "replay_status": "known-batch-prefix",
+        "combined_plus_local_pin_checkpoint_bytes": 266286,
+        "combined_plus_authority_checkpoint_bytes": 289163,
+        "working_db_delta_pct_vs_full_sqlite": -40.91,
+        "combined_delta_pct_vs_full_sqlite": 47.28,
+        "combined_plus_local_pin_delta_pct_vs_full_sqlite": 47.75,
+        "combined_plus_authority_cp_delta_pct_vs_full_sqlite": 60.45
+      },
+      "body-raw": {
+        "storage_mode": "body-raw",
+        "dir_sync_mode": "windows-file-fsync-only",
+        "range_count": 2,
+        "index_payload_bytes": 86896,
+        "archive_file_count": 2,
+        "archive_payload_bytes": 89329,
+        "sqlite_file_bytes": 106496,
+        "combined_logical_bytes": 195825,
+        "replay_status": "known-batch-prefix",
+        "combined_plus_local_pin_checkpoint_bytes": 196684,
+        "combined_plus_authority_checkpoint_bytes": 219561,
+        "working_db_delta_pct_vs_full_sqlite": -40.91,
+        "combined_delta_pct_vs_full_sqlite": 8.66,
+        "combined_plus_local_pin_delta_pct_vs_full_sqlite": 9.13,
+        "combined_plus_authority_cp_delta_pct_vs_full_sqlite": 21.83
+      },
+      "body-deflate": {
+        "storage_mode": "body-deflate",
+        "dir_sync_mode": "windows-file-fsync-only",
+        "range_count": 2,
+        "index_payload_bytes": 86896,
+        "archive_file_count": 2,
+        "archive_payload_bytes": 40348,
+        "sqlite_file_bytes": 106496,
+        "combined_logical_bytes": 146844,
+        "replay_status": "known-batch-prefix",
+        "combined_plus_local_pin_checkpoint_bytes": 147703,
+        "combined_plus_authority_checkpoint_bytes": 170580,
+        "working_db_delta_pct_vs_full_sqlite": -40.91,
+        "combined_delta_pct_vs_full_sqlite": -18.52,
+        "combined_plus_local_pin_delta_pct_vs_full_sqlite": -18.04,
+        "combined_plus_authority_cp_delta_pct_vs_full_sqlite": -5.35
+      }
+    }
+  },
+  "three_range_with_conflict_fixture": {
+    "full_sqlite_baseline_bytes": 212992,
+    "checkpoint_local_pin_bytes": 859,
+    "checkpoint_authority_signed_bytes": 23736,
+    "layouts": {
+      "raw-qrf2": {
+        "storage_mode": "raw-qrf2",
+        "dir_sync_mode": "windows-file-fsync-only",
+        "range_count": 3,
+        "index_payload_bytes": 122120,
+        "archive_file_count": 3,
+        "archive_payload_bytes": 194439,
+        "sqlite_file_bytes": 143360,
+        "combined_logical_bytes": 337799,
+        "replay_status": "conflict",
+        "combined_plus_local_pin_checkpoint_bytes": 338658,
+        "combined_plus_authority_checkpoint_bytes": 361535,
+        "working_db_delta_pct_vs_full_sqlite": -32.69,
+        "combined_delta_pct_vs_full_sqlite": 58.6,
+        "combined_plus_local_pin_delta_pct_vs_full_sqlite": 59,
+        "combined_plus_authority_cp_delta_pct_vs_full_sqlite": 69.74
+      },
+      "body-raw": {
+        "storage_mode": "body-raw",
+        "dir_sync_mode": "windows-file-fsync-only",
+        "range_count": 3,
+        "index_payload_bytes": 122120,
+        "archive_file_count": 3,
+        "archive_payload_bytes": 90036,
+        "sqlite_file_bytes": 143360,
+        "combined_logical_bytes": 233396,
+        "replay_status": "conflict",
+        "combined_plus_local_pin_checkpoint_bytes": 234255,
+        "combined_plus_authority_checkpoint_bytes": 257132,
+        "working_db_delta_pct_vs_full_sqlite": -32.69,
+        "combined_delta_pct_vs_full_sqlite": 9.58,
+        "combined_plus_local_pin_delta_pct_vs_full_sqlite": 9.98,
+        "combined_plus_authority_cp_delta_pct_vs_full_sqlite": 20.72
+      },
+      "body-deflate": {
+        "storage_mode": "body-deflate",
+        "dir_sync_mode": "windows-file-fsync-only",
+        "range_count": 3,
+        "index_payload_bytes": 122120,
+        "archive_file_count": 3,
+        "archive_payload_bytes": 40765,
+        "sqlite_file_bytes": 143360,
+        "combined_logical_bytes": 184125,
+        "replay_status": "conflict",
+        "combined_plus_local_pin_checkpoint_bytes": 184984,
+        "combined_plus_authority_checkpoint_bytes": 207861,
+        "working_db_delta_pct_vs_full_sqlite": -32.69,
+        "combined_delta_pct_vs_full_sqlite": -13.55,
+        "combined_plus_local_pin_delta_pct_vs_full_sqlite": -13.15,
+        "combined_plus_authority_cp_delta_pct_vs_full_sqlite": -2.41
+      }
+    }
+  },
+  "notes": [
+    "All layouts retain full replayable evidence and never discard conflicting records.",
+    "QRB2 body-raw and body-deflate omit duplicate manifest and 34,176 B SLH signatures already stored in QRI2 while reconstructing bit-exact QRF2 bytes verified against archive_id on every replay.",
+    "Sizes are logical file sizes excluding filesystem block allocation overhead, WAL/journal transients, and external backup replication."
+  ]
+}

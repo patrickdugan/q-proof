@@ -1,0 +1,95 @@
+{
+  "campaign": "QPROOF-CONTRACTS-06",
+  "phase": "phase-0-baseline",
+  "base_commit": "d9d0d326aa3bffc178aed8c4a0c6d5b57b83f264",
+  "environment": {
+    "os": "Windows x64",
+    "node": "v24.19.0",
+    "npm": "11.17.0",
+    "typescript": "7.0.2",
+    "tsx": "4.23.15",
+    "python": "3.12.10",
+    "openssl": "OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)",
+    "sqlite_python": "3.49.1",
+    "lean": "leanprover/lean4:v4.35.0"
+  },
+  "results": {
+    "core_typecheck": {
+      "status": "PASS",
+      "exit_code": 0,
+      "note": "Required locked cloud dependencies (cd cloud && npm ci --ignore-scripts) as documented in docs/TAPROOT-QUALIFICATION.md."
+    },
+    "core_tests_openssl": {
+      "status": "PASS",
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "env": "QPROOF_TAPROOT_OPENSSL=1"
+    },
+    "lean_taproot_standing": {
+      "status": "PASS",
+      "exit_code": 0,
+      "flags": "-DwarningAsError=true",
+      "file": "docs/models/TaprootStanding.lean"
+    },
+    "state_01_lifecycle": {
+      "status": "SYMBOLIC_REFERENCE_PASS",
+      "checks": 462,
+      "byte_identical_to_committed": true
+    },
+    "state_01_quorum": {
+      "status": "FINITE_CHECK_PASS",
+      "checks": 18084,
+      "byte_identical_to_committed": true
+    },
+    "state_02_batch": {
+      "status": "SIGNED_BATCH_REFERENCE_PASS",
+      "checks": 71,
+      "substantively_identical": true,
+      "env_diffs": [
+        "openssl: 3.5.5 -> 3.5.7"
+      ]
+    },
+    "state_02_signature_profile": {
+      "status": "SYNTHETIC_PROFILE_PASS",
+      "checks": 60,
+      "substantively_identical": true,
+      "env_diffs": [
+        "openssl: 3.5.5 -> 3.5.7",
+        "local host timing observations"
+      ]
+    },
+    "state_03_journal": {
+      "status": "SIGNED_JOURNAL_REFERENCE_PASS",
+      "checks": 139,
+      "substantively_identical": true,
+      "env_diffs": [
+        "openssl: 3.5.5 -> 3.5.7",
+        "sqlite: 3.46.1 -> 3.49.1"
+      ]
+    },
+    "state_04_range": {
+      "status": "RANGE_REFERENCE_PASS",
+      "checks": 651,
+      "substantively_identical": true,
+      "env_diffs": [
+        "openssl: 3.5.5 -> 3.5.7"
+      ]
+    },
+    "state_05_archive_posix_ref": {
+      "status": "ENV_DISCREPANCY_WINDOWS_POSIX",
+      "registered_posix_checks": 67,
+      "observed_on_windows": "FAIL at sync_archive(): os.open(dir, os.O_RDONLY) raises PermissionError on Win32 (caught by ingest -> 'unresolved'); SQLite handle remained open during TemporaryDirectory cleanup (WinError 32). Preserved core/sim/contract_range_archive.py untouched as POSIX reference."
+    },
+    "sibling_p2tr_musig_ref": {
+      "commit": "d794dcdefbf56982780347143f05a8c0b4649f2e",
+      "status": "PUBLIC_REFERENCE_PASS",
+      "checks": 39
+    },
+    "sibling_dlc_standing_ref": {
+      "commit": "1da038dc6fcc96ec8b82bff24a980bb57d4a9e55",
+      "status": "REFERENCE_PASS",
+      "checks": 410
+    }
+  }
+}
