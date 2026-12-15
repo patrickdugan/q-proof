@@ -1,0 +1,138 @@
+{
+  "campaign": "QPROOF-CONTRACTS-06",
+  "gate": "gate-2-native-regtest-adapters",
+  "bitcoind_version": 310100,
+  "bitcoind_sha256": "f79eeb94e1379986df9f7be4c78c8fc8e18dc9be64a31cbaa8acad249d3db77a",
+  "network_active": false,
+  "genesis": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+  "fixtures": {
+    "ordinary_p2tr": {
+      "verdict": "output-key-authenticated",
+      "authority_scope": "output-key-only",
+      "funding": {
+        "txid": "b7df97f340fc81ece8118d080adb8bd58610eab10aca00d16c2213b49cbbe13f",
+        "stripped": 137,
+        "witness": 68,
+        "size": 205,
+        "weight": 616,
+        "vsize": 154
+      },
+      "spend": {
+        "txid": "f3c07cf7eeb05f69a3e01aa458e591d4ae3db64f2e372faa1d8555488e475ae9",
+        "stripped": 94,
+        "witness": 68,
+        "size": 162,
+        "weight": 444,
+        "vsize": 111
+      }
+    },
+    "musig2_3of3": {
+      "verdict": "musig2-enrollment-authenticated",
+      "internal_key": "a22821255888f8f56bb87134c45125d253e26e52db680f1adc51970b48c64874",
+      "script_pubkey": "5120ae940be564fdd74185dee7887de703525faf0b69f86b077fa482e37e087a05b3",
+      "funding": {
+        "txid": "805f3a91c33105259f46529b775f13b5b970a492d066565342d58c5e8064f9e3",
+        "stripped": 137,
+        "witness": 68,
+        "size": 205,
+        "weight": 616,
+        "vsize": 154
+      },
+      "keypath_spend": {
+        "txid": "03df1d33a473e2fa5afce231db84a42eca193e79c23a91b6c8cb3dde5271299e",
+        "stripped": 94,
+        "witness": 68,
+        "size": 162,
+        "weight": 444,
+        "vsize": 111
+      }
+    },
+    "p2wsh_dlc_v0": {
+      "funding_profile": "p2wsh-dlc-v0",
+      "funding": {
+        "txid": "483b37767aa76aae47e525e17696f66c7c9a498fec936431440e38c22fc18960",
+        "stripped": 180,
+        "witness": 68,
+        "size": 248,
+        "weight": 788,
+        "vsize": 197
+      },
+      "cet_up_verdict": "event-entitlement",
+      "cet_up_tx": {
+        "txid": "37dc9e25e78e0f15efbcd7083c4b3605fc2423f3f82c26bb85513bf69ba231e1",
+        "stripped": 82,
+        "witness": 220,
+        "size": 302,
+        "weight": 548,
+        "vsize": 137
+      },
+      "refund_tx": {
+        "txid": "ae7246d1df25b7818e44db2f8a596143a939f576cecebefdfea0626084dee92e",
+        "stripped": 125,
+        "witness": 220,
+        "size": 345,
+        "weight": 720,
+        "vsize": 180
+      }
+    },
+    "taproot_dlc_experimental": {
+      "funding_profile": "taproot-dlc-experimental",
+      "adjunct_control_bytes": 65,
+      "grafted_cet_control_bytes": 65,
+      "funding": {
+        "txid": "471819a4f5d1f14ed9dd29e53725a9779fd143932c7ebfdf9c79c77fed720522",
+        "stripped": 137,
+        "witness": 68,
+        "size": 205,
+        "weight": 616,
+        "vsize": 154
+      },
+      "cet_down_verdict": "event-entitlement",
+      "cet_down_tx": {
+        "txid": "6490ed6cab5ae3584071ba9ba7bea8e450c27551b4ed752ba3f36c6f9144fe2b",
+        "stripped": 94,
+        "witness": 270,
+        "size": 364,
+        "weight": 646,
+        "vsize": 162
+      }
+    },
+    "vault_allowlist_and_csv": {
+      "verdict": "withdrawal-intent-approved",
+      "funding": {
+        "txid": "ef9a82e2181987f303c8d539e6ddd61da575328960b661fb184f3416a440f1e9",
+        "stripped": 180,
+        "witness": 68,
+        "size": 248,
+        "weight": 788,
+        "vsize": 197
+      },
+      "withdrawal_tx": {
+        "txid": "ffde7642ca00dd6efd6613a23f56db11aa9be9c188cf752436cd801cf51a2577",
+        "stripped": 137,
+        "witness": 270,
+        "size": 407,
+        "weight": 818,
+        "vsize": 205
+      },
+      "csv_recovery_tx": {
+        "txid": "fd8ef3fb3e5cb793ea4578d1437de48f02461904d1e92a2a7dccc07ec670c0b5",
+        "stripped": 94,
+        "witness": 172,
+        "size": 266,
+        "weight": 548,
+        "vsize": 137
+      }
+    }
+  },
+  "negative_mempool_controls": {
+    "p2tr_wrong_key_spend": "mempool-script-verify-flag-failed (Invalid Schnorr signature)",
+    "musig2_single_party_spend": "mempool-script-verify-flag-failed (Invalid Schnorr signature)",
+    "p2wsh_dlc_single_sig_cet": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+    "p2wsh_dlc_early_refund": "non-final",
+    "taproot_dlc_op_return_adjunct": "mempool-script-verify-flag-failed (OP_RETURN was encountered)",
+    "vault_early_csv_recovery": "non-BIP68-final"
+  },
+  "negative_controls_count": 6,
+  "status": "REGTEST_ADAPTERS_PASS"
+}

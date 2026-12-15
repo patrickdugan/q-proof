@@ -678,4 +678,84 @@ theorem attainableLifecycle (H : StateHashModel) (C : CatalogHashModel) :
       · simp at hsb; subst hsb; exact ⟨[s1, s2], by simp, by simp⟩
   · exact ⟨Nat.le_refl 1, rfl, fun h => by cases h⟩
 
+/-! ## 7. Successor-outpoint rollover & dual-quorum key rotation -/
+
+structure RolloverStmt where
+  oldScope : Scope
+  oldFinal : State
+  newScope : Scope
+  newGenesis : State
+  topup : Nat
+  exitAmount : Nat
+  rolloverFee : Nat
+  deriving DecidableEq
+
+/-- A valid successor-outpoint rollover between two scopes on the same network. -/
+structure ValidRollover (H : StateHashModel) (r : RolloverStmt) : Prop where
+  sameNetwork : r.oldScope.network = r.newScope.network
+  oldFinalValid : ValidState r.oldScope r.oldFinal
+  oldIsTerminal : r.oldFinal.kind = .final
+  newGenesisValid : ValidState r.newScope r.newGenesis
+  newIsGenesis : r.newGenesis.seq = 0 ∧ r.newGenesis.kind = .genesis
+  distinctOutpoint : r.oldScope.fundingTxid ≠ r.newScope.fundingTxid ∨ r.oldScope.vout ≠ r.newScope.vout
+  conservesValue : r.oldScope.total + r.topup = r.newScope.total + r.exitAmount + r.rolloverFee
+
+/-- Dual-quorum authorization of a rollover: both the outgoing and incoming rosters reach threshold. -/
+structure DualQuorumRollover
+    (H : StateHashModel)
+    (nOld kOld nNew kNew : Nat)
+    (vOut vIn : Nat → RolloverStmt → Prop)
+    (r : RolloverStmt) : Prop where
+  valid : ValidRollover H r
+  outQuorum : ∃ A, QuorumSet nOld kOld A ∧ ∀ m ∈ A, vOut m r
+  inQuorum : ∃ B, QuorumSet nNew kNew B ∧ ∀ m ∈ B, vIn m r
+
+/-- Property 9 (Rollover value conservation): any dual-quorum authenticated rollover preserves total value
+    across the outgoing state, top-up, incoming genesis state, exit payout, and rollover fee. -/
+theorem rolloverValueConservation
+    {H : StateHashModel} {nOld kOld nNew kNew : Nat}
+    {vOut vIn : Nat → RolloverStmt → Prop} {r : RolloverStmt}
+    (hr : DualQuorumRollover H nOld kOld nNew kNew vOut vIn r) :
+    (allocSum r.oldFinal.alloc + r.oldFinal.fee) + r.topup =
+    (allocSum r.newGenesis.alloc + r.newGenesis.fee) + r.exitAmount + r.rolloverFee := by
+  rw [hr.valid.oldFinalValid.conserves, hr.valid.newGenesisValid.conserves]
+  exact hr.valid.conservesValue
+
+/-- Property 10 (Non-terminal cannot roll over): an `amend` or `genesis` state can never authorize a rollover. -/
+theorem nonTerminalCannotRollover
+    {H : StateHashModel} {r : RolloverStmt}
+    (hnotFinal : r.oldFinal.kind ≠ .final) :
+    ¬ ValidRollover H r :=
+  fun hv => hnotFinal hv.oldIsTerminal
+
+/-- Explicit outgoing-quorum uniqueness assumptions for rollover statements. -/
+structure RolloverOutAssumptions (n f : Nat) (F : List Nat)
+    (verified signed : Nat → RolloverStmt → Prop) : Prop where
+  faultBound : FaultSet n f F
+  unforgeableHonest : ∀ m r, m < n → m ∉ F → verified m r → signed m r
+  honestSingleRollover : ∀ m r1 r2, m < n → m ∉ F →
+    r1.oldScope = r2.oldScope → r1.oldFinal = r2.oldFinal →
+    signed m r1 → signed m r2 → r1 = r2
+
+/-- Property 11 (Conditional rollover uniqueness): under `2 * kOld > nOld + fOld`, an honest outgoing
+    quorum cannot authorize two distinct successor rollovers from the same terminal state. -/
+theorem rolloverUniqueUnderQuorum
+    {H : StateHashModel} {nOld kOld fOld nNew1 kNew1 nNew2 kNew2 : Nat}
+    {FOld : List Nat} {vOut sOut : Nat → RolloverStmt → Prop}
+    {vIn1 vIn2 : Nat → RolloverStmt → Prop} {r1 r2 : RolloverStmt}
+    (trust : RolloverOutAssumptions nOld fOld FOld vOut sOut)
+    (hbound : nOld + fOld < 2 * kOld)
+    (h1 : DualQuorumRollover H nOld kOld nNew1 kNew1 vOut vIn1 r1)
+    (h2 : DualQuorumRollover H nOld kOld nNew2 kNew2 vOut vIn2 r2)
+    (sameScope : r1.oldScope = r2.oldScope)
+    (sameFinal : r1.oldFinal = r2.oldFinal) :
+    r1 = r2 := by
+  obtain ⟨A, hA, hvA⟩ := h1.outQuorum
+  obtain ⟨B, hB, hvB⟩ := h2.outQuorum
+  obtain ⟨m, hmA, hmB, hmNotF⟩ := quorumHonestIntersection hA hB trust.faultBound hbound
+  have hmLt : m < nOld := hA.bounded m hmA
+  have hs1 := trust.unforgeableHonest m r1 hmLt hmNotF (hvA m hmA)
+  have hs2 := trust.unforgeableHonest m r2 hmLt hmNotF (hvB m hmB)
+  exact trust.honestSingleRollover m r1 r2 hmLt hmNotF sameScope sameFinal hs1 hs2
+
 end ContractLifecycle

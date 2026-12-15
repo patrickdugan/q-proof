@@ -7,4 +7,6 @@ export * from './types';
 export * from './range';
 export * from './codec';
 export * from './archive';
+export * from './storage-ops';
+export * from './quorum-rollover';
 export * from './adapters';

@@ -99,6 +99,10 @@ export interface ContractArchiveOptions {
   create?: boolean;
   capacity?: number;
   storageMode?: ArchiveStorageMode;
+  /** Optional secondary archive mirror directories for availability failover and healing. */
+  replicaArchiveDirs?: readonly string[];
+  /** SQLite busy_timeout in milliseconds for multi-process writer contention (default 5000). */
+  busyTimeoutMs?: number;
 }
 
 export type IngestResult = 'retained' | 'duplicate' | 'capacity-exhausted' | 'unresolved';
@@ -164,12 +168,14 @@ function isStorageMode(v: unknown): v is ArchiveStorageMode {
 export class ContractEvidenceStore {
   readonly dbPath: string;
   readonly archiveDir: string;
+  readonly replicaArchiveDirs: readonly string[];
   readonly scope: ContractScope;
   readonly genesis: ContractState;
   readonly rosterPubKeys: [string, string];
   readonly initialPin: CatalogPin;
   readonly dirSyncMode: DirSyncMode;
   private readonly storageMode: ArchiveStorageMode;
+  private readonly busyTimeoutMs: number;
   private db: DatabaseSync;
   private closed = false;
 
@@ -198,6 +204,8 @@ export class ContractEvidenceStore {
     if (!isStorageMode(requestedMode)) throw new Error('Invalid storageMode');
     this.dirSyncMode = process.platform === 'win32' ? 'windows-file-fsync-only' : 'posix-dir-fsync';
     this.archiveDir = resolve(opts.archiveDir);
+    this.replicaArchiveDirs = (opts.replicaArchiveDirs ?? []).map(d => resolve(d));
+    this.busyTimeoutMs = opts.busyTimeoutMs ?? 5000;
     this.dbPath = resolve(opts.dbPath);
 
     if (opts.create) {
@@ -205,6 +213,9 @@ export class ContractEvidenceStore {
         throw new Error('Refusing to overwrite existing store');
       }
       mkdirSync(this.archiveDir, { recursive: false });
+      for (const repDir of this.replicaArchiveDirs) {
+        if (!existsSync(repDir)) mkdirSync(repDir, { recursive: false });
+      }
       const fd = openSync(this.dbPath, fsConstants.O_CREAT | fsConstants.O_EXCL | fsConstants.O_WRONLY);
       closeSync(fd);
     } else {
@@ -218,6 +229,7 @@ export class ContractEvidenceStore {
 
     this.db = new DatabaseSync(this.dbPath);
     try {
+      this.db.exec(`PRAGMA busy_timeout = ${Math.max(100, Math.min(60_000, Math.floor(this.busyTimeoutMs)))}`);
       this.db.exec('PRAGMA synchronous = FULL');
       if (opts.create) {
         this.withTx(() => {
@@ -272,19 +284,33 @@ export class ContractEvidenceStore {
 
   private withTx<T>(fn: () => T): T {
     this.ensureOpen();
-    this.db.exec('BEGIN IMMEDIATE');
-    try {
-      const result = fn();
-      this.db.exec('COMMIT');
-      return result;
-    } catch (err) {
+    const maxAttempts = 25;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
       try {
-        this.db.exec('ROLLBACK');
-      } catch {
-        // Ignore rollback error if transaction already aborted
+        this.db.exec('BEGIN IMMEDIATE');
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if ((msg.includes('SQLITE_BUSY') || msg.includes('database is locked')) && attempt + 1 < maxAttempts) {
+          // Bounded spin-sleep via Atomics.wait to serialize multi-process contention cleanly
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 15 + (attempt % 7) * 5);
+          continue;
+        }
+        throw err;
       }
-      throw err;
+      try {
+        const result = fn();
+        this.db.exec('COMMIT');
+        return result;
+      } catch (err) {
+        try {
+          this.db.exec('ROLLBACK');
+        } catch {
+          // Ignore rollback error if transaction already aborted
+        }
+        throw err;
+      }
     }
+    throw new Error('SQLite transaction busy timeout exceeded');
   }
 
   private readMeta(): MetaState {
@@ -312,9 +338,9 @@ export class ContractEvidenceStore {
     };
   }
 
-  private syncArchiveDir(): void {
+  private syncDir(dirPath: string): void {
     if (this.dirSyncMode === 'posix-dir-fsync') {
-      const dirFd = openSync(this.archiveDir, fsConstants.O_RDONLY);
+      const dirFd = openSync(dirPath, fsConstants.O_RDONLY);
       try {
         fsyncSync(dirFd);
       } finally {
@@ -323,24 +349,20 @@ export class ContractEvidenceStore {
     }
   }
 
-  /**
-   * Publish an immutable content-addressed object to the archive directory with no-overwrite semantics.
-   * Exposed as a method to permit explicit orphan-publication interruption tests (as in STATE-05).
-   */
-  publishRawObject(aid: string, objectBytes: Uint8Array, maxBytes: number): void {
+  private publishToDir(targetDir: string, aid: string, objectBytes: Uint8Array, maxBytes: number): void {
     if (!hexOf(aid, 128) || objectBytes.length < 1 || objectBytes.length > maxBytes) {
       throw new Error('Invalid archive publication');
     }
-    const dest = join(this.archiveDir, aid);
+    const dest = join(targetDir, aid);
     if (existsSync(dest)) {
       const existing = new Uint8Array(readFileSync(dest));
       if (!bytesEqual(existing, objectBytes)) {
         throw new Error('Archive object collision/corruption');
       }
-      this.syncArchiveDir();
+      this.syncDir(targetDir);
       return;
     }
-    const tmp = join(this.archiveDir, `.pending-${randomBytes(12).toString('hex')}`);
+    const tmp = join(targetDir, `.pending-${randomBytes(12).toString('hex')}`);
     const fd = openSync(tmp, fsConstants.O_CREAT | fsConstants.O_EXCL | fsConstants.O_WRONLY);
     try {
       let written = 0;
@@ -365,15 +387,28 @@ export class ContractEvidenceStore {
           throw err;
         }
       }
-      this.syncArchiveDir();
+      this.syncDir(targetDir);
     } finally {
       if (existsSync(tmp)) unlinkSync(tmp);
     }
   }
 
-  private readArchiveObject(aid: string, maxBytes: number): Uint8Array {
+  /**
+   * Publish an immutable content-addressed object to the primary archive directory and any
+   * configured replica directories with no-overwrite semantics.
+   */
+  publishRawObject(aid: string, objectBytes: Uint8Array, maxBytes: number): void {
+    this.publishToDir(this.archiveDir, aid, objectBytes, maxBytes);
+    for (const repDir of this.replicaArchiveDirs) {
+      if (existsSync(repDir)) {
+        this.publishToDir(repDir, aid, objectBytes, maxBytes);
+      }
+    }
+  }
+
+  private readArchiveObjectFromDir(dirPath: string, aid: string, maxBytes: number): Uint8Array {
     if (!hexOf(aid, 128)) throw new Error('Invalid archive identifier');
-    const target = join(this.archiveDir, aid);
+    const target = join(dirPath, aid);
     const st = statSync(target);
     if (!st.isFile() || st.size < 1 || st.size > maxBytes) {
       throw new Error('Archive file missing or out of bounds');
@@ -381,16 +416,29 @@ export class ContractEvidenceStore {
     return new Uint8Array(readFileSync(target));
   }
 
-  private readAndVerifyFullBytes(row: CatalogRowDecoded): Uint8Array {
+  private readAndVerifyFullBytesFromDir(dirPath: string, row: CatalogRowDecoded): Uint8Array {
     if (this.storageMode === 'raw-qrf2') {
-      const raw = this.readArchiveObject(row.aid, FULL_RECORD_MAX_BYTES);
+      const raw = this.readArchiveObjectFromDir(dirPath, row.aid, FULL_RECORD_MAX_BYTES);
       if (archiveId(raw) !== row.aid) throw new Error('Archive digest mismatch');
       return raw;
     }
-    const bodyObj = this.readArchiveObject(row.aid, BODY_ARCHIVE_MAX_BYTES);
+    const bodyObj = this.readArchiveObjectFromDir(dirPath, row.aid, BODY_ARCHIVE_MAX_BYTES);
     const reconstructed = reconstructFullFromIndexAndBody(row.decoded, bodyObj);
     if (archiveId(reconstructed) !== row.aid) throw new Error('Reconstructed archive digest mismatch');
     return reconstructed;
+  }
+
+  private readAndVerifyFullBytes(row: CatalogRowDecoded): Uint8Array {
+    const dirs = [this.archiveDir, ...this.replicaArchiveDirs];
+    let lastErr: unknown = new Error('Archive unavailable');
+    for (const d of dirs) {
+      try {
+        return this.readAndVerifyFullBytesFromDir(d, row);
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr;
   }
 
   private checkExternalCheckpointShape(external: unknown, maxCapacity: number): CatalogCheckpoint {
@@ -801,5 +849,161 @@ export class ContractEvidenceStore {
       sqlite_file_bytes: dbBytes,
       combined_logical_bytes: dbBytes + archiveBytes,
     };
+  }
+
+  /**
+   * Verify every catalog-referenced archive object across primary and replica directories,
+   * automatically healing any missing/corrupted copy from another verified copy.
+   * Never deletes conflicting records; throws if an object has zero valid copies.
+   */
+  verifyAndHealReplicas(external: CatalogCheckpoint): {
+    checked_objects: number;
+    healed_copies: number;
+    checkpoint: CatalogCheckpoint;
+  } {
+    return this.withTx(() => {
+      const { ranges, checkpoint } = this.loadCatalog(external);
+      const allDirs = [this.archiveDir, ...this.replicaArchiveDirs];
+      const maxObj = this.storageMode === 'raw-qrf2' ? FULL_RECORD_MAX_BYTES : BODY_ARCHIVE_MAX_BYTES;
+      let healed = 0;
+      for (const row of ranges) {
+        let verifiedObjBytes: Uint8Array | null = null;
+        for (const d of allDirs) {
+          try {
+            this.readAndVerifyFullBytesFromDir(d, row);
+            verifiedObjBytes = this.readArchiveObjectFromDir(d, row.aid, maxObj);
+            break;
+          } catch {
+            // Try next replica
+          }
+        }
+        if (!verifiedObjBytes) throw new Error(`No healthy replica found for archive ${row.aid}`);
+        for (const d of allDirs) {
+          let healthy = false;
+          try {
+            this.readAndVerifyFullBytesFromDir(d, row);
+            healthy = true;
+          } catch {
+            healthy = false;
+          }
+          if (!healthy) {
+            const p = join(d, row.aid);
+            if (existsSync(p)) unlinkSync(p);
+            this.publishToDir(d, row.aid, verifiedObjBytes, maxObj);
+            healed++;
+          }
+        }
+      }
+      return { checked_objects: ranges.length, healed_copies: healed, checkpoint };
+    });
+  }
+
+  /**
+   * Safe orphan garbage collection: removes ONLY unreferenced files inside the archive directory
+   * (and replicas) while holding BEGIN IMMEDIATE after verifying catalog integrity.
+   * Active `.pending-*` temp files are skipped unless `removeStalePendingOlderThanMs` is exceeded.
+   * Never removes any catalog-referenced object or conflicting record.
+   */
+  collectOrphanArchives(
+    external: CatalogCheckpoint,
+    opts?: { removeStalePendingOlderThanMs?: number },
+  ): {
+    removed_count: number;
+    removed_bytes: number;
+    retained_referenced_count: number;
+  } {
+    return this.withTx(() => {
+      const { ranges } = this.loadCatalog(external);
+      const referenced = new Set(ranges.map(r => r.aid));
+      const now = Date.now();
+      let removedCount = 0;
+      let removedBytes = 0;
+      for (const d of [this.archiveDir, ...this.replicaArchiveDirs]) {
+        if (!existsSync(d)) continue;
+        for (const name of readdirSync(d)) {
+          const full = join(d, name);
+          const st = statSync(full);
+          if (!st.isFile()) continue;
+          if (name.startsWith('.pending-')) {
+            const cutoff = opts?.removeStalePendingOlderThanMs;
+            if (cutoff !== undefined && now - st.mtimeMs >= cutoff) {
+              unlinkSync(full);
+              removedCount++;
+              removedBytes += st.size;
+            }
+            continue;
+          }
+          if (!referenced.has(name)) {
+            unlinkSync(full);
+            removedCount++;
+            removedBytes += st.size;
+          }
+        }
+        this.syncDir(d);
+      }
+      return {
+        removed_count: removedCount,
+        removed_bytes: removedBytes,
+        retained_referenced_count: referenced.size,
+      };
+    });
+  }
+
+  /** Export verified raw catalog rows and archive objects for authenticated encrypted backup. */
+  exportVerifiedSnapshot(external: CatalogCheckpoint): {
+    checkpoint: CatalogCheckpoint;
+    storage_mode: ArchiveStorageMode;
+    meta: { initial_pin: CatalogPin; current_capacity: number; overflow: boolean };
+    events: Array<{
+      ord: number;
+      kind: 'range' | 'expand';
+      bid: string | null;
+      aid: string | null;
+      idx_b64: string | null;
+      expansion_json_b64: string | null;
+    }>;
+    archive_objects: Record<string, string>;
+  } {
+    return this.withTx(() => {
+      const { ranges, checkpoint, meta } = this.loadCatalog(external);
+      const maxObj = this.storageMode === 'raw-qrf2' ? FULL_RECORD_MAX_BYTES : BODY_ARCHIVE_MAX_BYTES;
+      const rawEvents = this.db
+        .prepare('SELECT ord, kind, bid, aid, idx, expansion_json FROM catalog_events ORDER BY ord')
+        .all() as Array<Record<string, unknown>>;
+      const events = rawEvents.map(r => ({
+        ord: r.ord as number,
+        kind: r.kind as 'range' | 'expand',
+        bid: (r.bid as string | null) ?? null,
+        aid: (r.aid as string | null) ?? null,
+        idx_b64: r.idx ? Buffer.from(toUint8Array(r.idx)).toString('base64') : null,
+        expansion_json_b64: r.expansion_json ? Buffer.from(toUint8Array(r.expansion_json)).toString('base64') : null,
+      }));
+      const archive_objects: Record<string, string> = {};
+      for (const row of ranges) {
+        // Verify full bytes before including in backup
+        this.readAndVerifyFullBytes(row);
+        const dirs = [this.archiveDir, ...this.replicaArchiveDirs];
+        for (const d of dirs) {
+          try {
+            this.readAndVerifyFullBytesFromDir(d, row);
+            archive_objects[row.aid] = Buffer.from(this.readArchiveObjectFromDir(d, row.aid, maxObj)).toString('base64');
+            break;
+          } catch {
+            // Try next replica
+          }
+        }
+      }
+      return {
+        checkpoint,
+        storage_mode: this.storageMode,
+        meta: {
+          initial_pin: this.initialPin,
+          current_capacity: meta.currentCapacity,
+          overflow: meta.overflow,
+        },
+        events,
+        archive_objects,
+      };
+    });
   }
 }

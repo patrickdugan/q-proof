@@ -1,0 +1,37 @@
+{
+  "checks": 67,
+  "full_256_bytes": 122737,
+  "groups": {
+    "availability": 4,
+    "budget": 5,
+    "catalog": 4,
+    "codec": 3,
+    "codec_negative": 27,
+    "conflict": 3,
+    "corruption": 1,
+    "evidence_level": 1,
+    "interruption": 5,
+    "journal": 7,
+    "restart": 3,
+    "storage": 1,
+    "terminal": 3
+  },
+  "index_256_bytes": 51544,
+  "limits": [
+    "local POSIX single-writer reference",
+    "external catalog pin must be independently authenticated and retained",
+    "no chain or standing verdict",
+    "no production storage or TypeScript interoperability"
+  ],
+  "opening_256_bytes": 35394,
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+  "sqlite": "3.45.1",
+  "status": "REFERENCE_PASS",
+  "two_ranges": {
+    "archive_payload_bytes": 158931,
+    "combined_logical_bytes": 265427,
+    "full_sqlite_bytes": 180224,
+    "index_payload_bytes": 86896,
+    "index_sqlite_bytes": 106496
+  }
+}

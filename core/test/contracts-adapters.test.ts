@@ -418,12 +418,13 @@ test(
       execFileSync('openssl', ['genpkey', '-algorithm', 'SLH-DSA-SHA2-128f', '-out', join(dir, 'oracle.pem')]);
       const der = execFileSync('openssl', ['pkey', '-in', join(dir, 'oracle.pem'), '-pubout', '-outform', 'DER']);
       const pubB64 = base64url(der);
+      const pyBin = process.platform === 'win32' ? 'python' : 'python3';
       const terms: EnumeratedDlcTermsV1 = {
         format: 'qproof-enumerated-dlc-terms-v1',
         network: '01'.repeat(32),
         event_id: '02'.repeat(32),
         announcement: dualHex(utf8('fixture announcement')),
-        oracle_key_id: 'key_' + execFileSync('python', [
+        oracle_key_id: 'key_' + execFileSync(pyBin, [
           '-c',
           'import hashlib,sys; print(hashlib.sha384(bytes.fromhex(sys.argv[1])).hexdigest())',
           toHex(der),
@@ -446,7 +447,7 @@ test(
         'pkeyutl', '-sign', '-rawin', '-inkey', join(dir, 'oracle.pem'),
         '-in', join(dir, 'msg'), '-pkeyopt', 'context-string:' + DLC_ORACLE_OUTCOME_CONTEXT,
       ]);
-      const pyDigest = execFileSync('python', [
+      const pyDigest = execFileSync(pyBin, [
         '-c',
         'import hashlib,json,sys; b=b"QPROOF/DLC-TERMS/v1\\n"+json.dumps(json.loads(sys.argv[1]),sort_keys=True,separators=(",",":"),ensure_ascii=True).encode("ascii"); print(hashlib.sha256(b).hexdigest()+hashlib.sha3_256(b).hexdigest())',
         canonical(terms),

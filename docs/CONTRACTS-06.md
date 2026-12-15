@@ -1,6 +1,6 @@
-# QPROOF-CONTRACTS-06: native contract evidence library, persistent archive, formal proofs, and Bitcoin contract adapters
+# QPROOF-CONTRACTS-06: native contract evidence library, persistent archive, formal proofs, regtest adapters, and k-of-n rollover
 
-Status: **QUALIFICATION_PASS (opt-in research library)**. Continues `research/contract-lifecycle-01` (`d9d0d326aa3bffc178aed8c4a0c6d5b57b83f264`, draft PR #13) on continuation branch `research/contract-evidence-06`, consolidating `research/taproot-standing-adjunct` (`cf0de7ed`), `research/p2tr-musig-standing-01` (`d794dcde`, draft PR #12), and `research/contract-standing-dlc-01` (`1da038dc`, draft PR #11).
+Status: **QUALIFICATION_PASS (opt-in research library — Gates 1–4 closed)**. Continues `research/contract-lifecycle-01` (`d9d0d326aa3bffc178aed8c4a0c6d5b57b83f264`, draft PR #13) on continuation branch `research/contract-evidence-06` (draft PR #14), consolidating `research/taproot-standing-adjunct` (`cf0de7ed`), `research/p2tr-musig-standing-01` (`d794dcde`, draft PR #12), and `research/contract-standing-dlc-01` (`1da038dc`, draft PR #11).
 
 All new TypeScript code lives strictly under opt-in [core/src/contracts/](../core/src/contracts/). Q-Proof's production entry point ([core/src/index.ts](../core/src/index.ts)), top-level core files, wallets, Type B receipts, Type C custody links, lockfiles, and the POSIX Python archive reference ([core/sim/contract_range_archive.py](../core/sim/contract_range_archive.py)) are unchanged. No EspressoVM, QproofVM, BitVM, or external computation backend dependency is introduced.
 
@@ -9,40 +9,38 @@ All new TypeScript code lives strictly under opt-in [core/src/contracts/](../cor
 Every public type and verifier verdict keeps three layers distinct:
 
 1. **Original standing / enrollment authority**: independently established via `verifyContractStanding` (`core/src/taproot/standing.ts`), ordinary P2TR BIP322 simple key-path enrollment (`output-key-only`), or MuSig2 n-of-n participant consent.
-2. **Off-chain contract state approval**: strictly typed as `commitment-membership-only` (selective `QRO2` opening), `compact-index-only` (`QRI2` Merkle index + head body), `full-range-replay` (`QRF2`), or `full-history-replay` (`inspectHistory` / `ContractEvidenceStore.replay`). Losing standing recognition sets `entitlement_recognized: false` while preserving reported lifecycle conflicts.
+2. **Off-chain contract state approval**: strictly typed as `commitment-membership-only` (selective `QRO2` opening), `compact-index-only` (`QRI2` Merkle index + head body), `full-range-replay` (`QRF2`), `full-history-replay` (`inspectHistory` / `ContractEvidenceStore.replay`), `k`-of-`n` `v3` ranges, or dual-quorum `v1` successor-outpoint rollovers. Losing standing recognition sets `entitlement_recognized: false` while preserving reported lifecycle conflicts.
 3. **Actual Bitcoin settlement**: every off-chain verdict explicitly returns `settlement: 'not-evaluated'`. Off-chain state approvals never authorize spends, substitute for chain inclusion/unspentness checks, or modify Bitcoin consensus enforcement.
 
 ## Implementation and verification coverage matrix
 
 | Area | Modules / Models | Verification & Controls | Observed Result |
 |---|---|---|---|
-| Phase 0 baseline | Existing `core` + STATE-01..05 + sibling P2TR/DLC refs | `tsc --noEmit`, `QPROOF_TAPROOT_OPENSSL=1 npm test`, Lean 4.35, Python/Node refs | `67/67` core tests; STATE-01 `462` + `18,084`; STATE-02 `71` + `60`; STATE-03 `139`; STATE-04 `651`; P2TR/MuSig2 `39`; DLC `410`; STATE-05 POSIX discrepancy on Windows documented below |
-| Phase A native TS evidence library | [types.ts](../core/src/contracts/types.ts), [range.ts](../core/src/contracts/range.ts), [codec.ts](../core/src/contracts/codec.ts), [index.ts](../core/src/contracts/index.ts) | [contracts-range.test.ts](../core/test/contracts-range.test.ts), [contracts-interop.test.ts](../core/test/contracts-interop.test.ts) | `6/6` test groups pass (0 skipped): v1 batch/head/direct + context isolation; v2 ranges (`1/3/16/64/255/256`, exact STATE-04 byte counts); bounded `QRF2`/`QRI2`/`QRO2`/`QRB2`/`QRC1` decoders & negative controls; Taproot standing composition; bidirectional Python/OpenSSL 3.5.7 <-> TypeScript SLH-DSA byte-exact interop |
-| Phase B persistent archive & checkpoints | [archive.ts](../core/src/contracts/archive.ts), [contracts-06-storage.ts](../core/sim/contracts-06-storage.ts) | [contracts-archive.test.ts](../core/test/contracts-archive.test.ts), [contracts-06-storage.json](verification/contracts-06-storage.json) | `3/3` test groups pass: catalog continuity, equivalent overlaps, conflict retention, missing/corrupt bodies, trailing-byte rejection in deflate archives, regression refusal behind external `QRC1` checkpoints (authority-signed & local-pin), abrupt child-process `exit(17)` rollback, orphan publication recovery, durable capacity exhaustion, and roster-signed capacity expansion preserving conflicts |
-| Phase C Lean 4 formal proofs | [ContractLifecycle.lean](models/ContractLifecycle.lean), [TaprootStanding.lean](models/TaprootStanding.lean) | `lean +v4.35.0 -DwarningAsError=true` + `#print axioms` audit, [contracts-06-lean.json](verification/contracts-06-lean.json) | `22/22` new theorems + `15/15` existing Taproot theorems pass with 0 warnings, 0 `sorry`, and standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`) |
-| Phase D Bitcoin contract adapters | [adapters/interface.ts](../core/src/contracts/adapters/interface.ts), [p2tr-musig.ts](../core/src/contracts/adapters/p2tr-musig.ts), [dlc.ts](../core/src/contracts/adapters/dlc.ts), [vault.ts](../core/src/contracts/adapters/vault.ts), [channel.ts](../core/src/contracts/adapters/channel.ts) | [contracts-adapters.test.ts](../core/test/contracts-adapters.test.ts) | `6/6` test groups pass: BIP322 official vectors + 18 profile rejections + signed P2TR enrollment; BIP327 5 valid + 5 error vectors + 7 participant-policy controls + 3-of-3 MuSig2 enrollment; DLC `p2wsh-dlc-v0` vs `taproot-dlc-experimental` + exhaustive `8×31` outcome/height matrix + OpenSSL SLH oracle interop + lifecycle binding; vault allowlist/ceiling withdrawal intent; balance-snapshot-only channel adapter |
-| Full regression suite | All `core/test/*.test.ts` | `QPROOF_TAPROOT_OPENSSL=1 npm test` (default & `QPROOF_TEST_ALG=SLH-DSA-SHA2-128f`) | `82/82` pass (0 failed, 0 skipped) in both default and `SLH-DSA-SHA2-128f` modes; `tsc --noEmit` 0 diagnostics |
+| Phase 0 baseline | Existing `core` + STATE-01..05 + sibling P2TR/DLC refs | `tsc --noEmit`, `QPROOF_TAPROOT_OPENSSL=1 npm test`, Lean 4.35, Python/Node refs | `67/67` core tests; STATE-01 `462` + `18,084`; STATE-02 `71` + `60`; STATE-03 `139`; STATE-04 `651`; STATE-05 POSIX `67/67` (WSL2 Linux OpenSSL 3.5.5); P2TR/MuSig2 `39`; DLC `410` |
+| Phase A native TS evidence library | [types.ts](../core/src/contracts/types.ts), [range.ts](../core/src/contracts/range.ts), [codec.ts](../core/src/contracts/codec.ts), [index.ts](../core/src/contracts/index.ts) | [contracts-range.test.ts](../core/test/contracts-range.test.ts), [contracts-interop.test.ts](../core/test/contracts-interop.test.ts) | `6/6` test groups pass (Windows + Linux POSIX): v1 batch/head/direct + context isolation; v2 ranges (`1/3/16/64/255/256`, exact STATE-04 byte counts); bounded `QRF2`/`QRI2`/`QRO2`/`QRB2`/`QRC1` decoders & negative controls; Taproot standing composition; bidirectional Python/OpenSSL <-> TypeScript SLH-DSA byte-exact interop |
+| Phase B & Gate 1/3 persistent archive & storage ops | [archive.ts](../core/src/contracts/archive.ts), [storage-ops.ts](../core/src/contracts/storage-ops.ts), [contracts-06-storage.ts](../core/sim/contracts-06-storage.ts) | [contracts-archive.test.ts](../core/test/contracts-archive.test.ts), [contracts-storage-ops.test.ts](../core/test/contracts-storage-ops.test.ts), [contracts-06-storage.json](verification/contracts-06-storage.json), [contracts-06-storage-posix.json](verification/contracts-06-storage-posix.json), [contracts-06-state05-posix.json](verification/contracts-06-state05-posix.json) | `6/6` test groups pass on BOTH Windows NTFS and Linux POSIX (`dir_sync_mode: 'posix-dir-fsync'`): catalog continuity, overlap, conflict retention, missing/corrupt bodies, trailing-byte rejection in deflate archives, regression refusal behind `QRC1` checkpoints, abrupt child-process `exit(17)`, orphan recovery & safe GC, durable capacity exhaustion & roster-signed expansion, 6-process concurrent writer contention, replica failover/healing, AES-256-GCM encrypted backup/restore (`QBK1`), and monotonic checkpoint transport |
+| Phase C & Gate 4 Lean 4 formal proofs | [ContractLifecycle.lean](models/ContractLifecycle.lean), [TaprootStanding.lean](models/TaprootStanding.lean) | `lean +v4.35.0 -DwarningAsError=true` + `#print axioms` audit, [contracts-06-lean.json](verification/contracts-06-lean.json) | `25/25` new theorems + `15/15` existing Taproot theorems = **`40/40`** pass with 0 warnings, 0 `sorry`, and standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`) |
+| Phase D & Gate 2 Bitcoin contract adapters & regtest | [adapters/interface.ts](../core/src/contracts/adapters/interface.ts), [p2tr-musig.ts](../core/src/contracts/adapters/p2tr-musig.ts), [dlc.ts](../core/src/contracts/adapters/dlc.ts), [vault.ts](../core/src/contracts/adapters/vault.ts), [channel.ts](../core/src/contracts/adapters/channel.ts), [contracts-adapters-regtest.ts](../core/sim/contracts-adapters-regtest.ts) | [contracts-adapters.test.ts](../core/test/contracts-adapters.test.ts), [contracts-06-regtest-adapters.json](verification/contracts-06-regtest-adapters.json) | `6/6` unit/interop groups pass + `5/5` isolated Bitcoin Core 31.1 regtest adapter fixtures mined + `6/6` negative mempool rejection controls (`REGTEST_ADAPTERS_PASS`) |
+| Gate 4 `k`-of-`n` v3, rollover & channel snapshot v2 | [quorum-rollover.ts](../core/src/contracts/quorum-rollover.ts), [adapters/channel.ts](../core/src/contracts/adapters/channel.ts) | [contracts-quorum-rollover.test.ts](../core/test/contracts-quorum-rollover.test.ts) | `3/3` test groups pass: 3-of-4 BFT `k`-of-`n` `v3` ranges & quorum safety bounds (`2k > n + f`), dual-quorum successor-outpoint rollover & 2-of-2 -> 3-of-4 roster rotation with funding conservation, and commitment-bound HTLC-aware channel snapshot v2 (`off-chain-checkpoint-only`) |
+| Full regression suites | All `core/test/*.test.ts` | Windows: `QPROOF_TAPROOT_OPENSSL=1 npm test` (default & `SLH-DSA-SHA2-128f`); Linux POSIX: `test/contracts-*.test.ts` (OpenSSL 3.5.5) | Windows: **`88/88`** pass (`0` skipped) in both default (`15.71 s`) and `SLH-DSA-SHA2-128f` (`66.29 s`) modes; Linux POSIX: **`21/21`** contract tests pass (`8.01 s`, `0` skipped); `tsc --noEmit` 0 diagnostics |
 
-## Persistent archive, checkpoints, and measured storage
+## Persistent archive, POSIX parity, operational storage, and measured footprint
 
-### Why STATE-05 grew combined storage by +47.28% and how `QRB2` resolves it
+### Lossless `QRB2` archive layout
 
-In STATE-05, each retained range stored the full `QRI2` index (manifest + two 17,088-byte SLH-DSA signatures = 34,176 B + packed state IDs + head body) in SQLite AND stored the complete `QRF2` record (duplicating the exact same manifest and 34,176 B of SLH signatures plus uncompressed ASCII JSON bodies) in the archive directory.
-
-`ContractEvidenceStore` preserves the exact `QRI2` catalog rows (so `commitments()` remains independently verifiable without reading the archive) and introduces a bounded cold body archive format `QRB2`:
+`ContractEvidenceStore` keeps the exact independently verifiable `QRI2` catalog rows in SQLite (so `commitments()` requires zero archive reads) and stores cold historical bodies in a bounded `QRB2` file keyed by the original `QRF2` `archive_id`:
 
 ```
 QRB2 = "QRB2" || mode(1B: 0=raw, 1=deflate) || u32be(uncompressed_len) || u32be(stored_len) || stored
 ```
 
-- `QRB2` stores only `frame(prior) || frame(states)`, eliminating the duplicate manifest and 34,176 B signatures per range.
-- In `body-deflate` mode, the body payload is losslessly RFC-1950 zlib compressed (`maxOutputLength` bounded to 130,000 B, with trailing-byte rejection inside and outside the deflate frame).
-- On `replay()`, `reconstructFullFromIndexAndBody` reassembles the bit-for-bit exact `QRF2` bytes from `(QRI2.manifest, QRI2.signatures)` + `QRB2`, verifies `archiveId(reconstructed) === aid`, and runs full `decodeFullRange` + `inspectHistory`.
-- Conflicting records are **never** discarded during compaction or authorized capacity expansion.
+- Eliminates the duplicate manifest and 34,176 B SLH signatures per range while reconstructing bit-exact `QRF2` bytes verified against `archive_id` on every replay.
+- Enforces `maxOutputLength <= 130,000 B` and rejects trailing bytes inside and outside the deflate frame.
+- Never discards conflicting records during compaction, orphan GC, replica healing, or authorized capacity expansion.
 
-### Matched logical storage measurements (Node v24.19.0 built-in `node:sqlite`, Windows x64)
+### Matched logical storage measurements (identical on Windows x64 and Linux POSIX)
 
-**Fixture 1 — Exact STATE-05 two-range fixture** (one 256-state range `122,737 B` + one 3-state overlap `36,194 B`; full-record SQLite baseline vacuumed = **`180,224 B`**; `QRC1` local-pin checkpoint = `859 B`; `QRC1` SLH authority-signed checkpoint = `23,736 B`):
+**Fixture 1 — Exact STATE-05 two-range fixture** (one 256-state range `122,737 B` + one 3-state overlap `36,194 B`; vacuumed full-record SQLite baseline = **`180,224 B`**; `QRC1` local-pin checkpoint = `859 B`; `QRC1` SLH authority-signed checkpoint = `23,736 B`):
 
 | Layout | Working SQLite (B) | Working DB vs Baseline | Cold Archive (B) | Combined (B) | Combined vs Baseline | Combined + Local-Pin CP | Combined + Authority CP |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -59,39 +57,59 @@ QRB2 = "QRB2" || mode(1B: 0=raw, 1=deflate) || u32be(uncompressed_len) || u32be(
 | Split `body-raw` | 143,360 (-32.69%) | 90,036 | 233,396 | +9.58% | 257,132 (+20.72%) |
 | Split `body-deflate` | 143,360 (-32.69%) | 40,765 | **184,125** | **-13.55%** | **207,861 (-2.41%)** |
 
-### Checkpoint export/import (`QRC1`) and explicitly authorized capacity expansion
+### Cross-platform POSIX qualification (Gate 1)
 
-- `QRC1` exports `{ format: 'qproof-catalog-checkpoint-v1', scope, genesis, capacity, count, catalog, overflow, head_floor }` in two explicit trust modes:
-  - `authority-signed`: SLH-DSA-SHA2-128f signature under context `QPROOF/CATALOG-CHECKPOINT/v1` verified against an independently pinned authority public key (`23,736 B`).
-  - `local-pin`: verified against a locally retained dual-hash pin digest under `QPROOF/CATALOG-CHECKPOINT-PIN/v1` (`859 B`).
-- `expandCapacity` requires both pinned roster SLH keys to sign `qproof-capacity-expansion-v1` under `QPROOF/CAPACITY-EXPANSION/v1` binding `(scope, genesis, old_capacity, new_capacity, catalog_count, catalog_commitment, prior_overflow)`. The expansion is appended to `catalog_events` and folded into the catalog chain via `QPROOF/INDEX-CATALOG-EXPAND/v1`, raising capacity (up to 256) and clearing the overflow latch without dropping any retained range or conflict. Unilateral database edits to `current_capacity` or `overflow` fail closed on reopen.
+- On Linux POSIX (WSL2 Ubuntu-24.04, kernel `6.18.58`, Node `v24.19.0`, OpenSSL `3.5.5`, Python `3.12.3`, SQLite `3.45.1`):
+  - The unchanged Python STATE-05 reference (`core/sim/contract_range_archive.py`) passed **`67/67`** checks (`REFERENCE_PASS`), reproducing the exact committed byte counts (`index_sqlite_bytes: 106496`, `archive_payload_bytes: 158931`, `combined_logical_bytes: 265427`, `full_sqlite_bytes: 180224`). See [contracts-06-state05-posix.json](verification/contracts-06-state05-posix.json).
+  - All **`21/21`** TypeScript contract tests (including OpenSSL 3.5.5 bidirectional interop, 6-process concurrent writer contention, encrypted backups, replication, and `dir_sync_mode: 'posix-dir-fsync'`) passed (`8.01 s`).
+  - The POSIX storage benchmark ([contracts-06-storage-posix.json](verification/contracts-06-storage-posix.json)) matched the Windows logical byte counts byte-for-byte (`146,844 B`, `-18.52%`) under `dir_sync_mode: 'posix-dir-fsync'`.
+- On Windows NTFS, `ContractEvidenceStore` runs natively with `linkSync` no-overwrite publication and file-handle `fsyncSync`, explicitly reporting `dir_sync_mode: 'windows-file-fsync-only'`.
 
-### Windows vs POSIX persistence discrepancy
+### Multi-writer, replication, orphan GC, encrypted backups, and checkpoint transport (Gate 3)
 
-Reproducing `core/sim/contract_range_archive.py` directly on Windows fails at `sync_archive()` because Win32 rejects `os.open(dir, os.O_RDONLY)` with `PermissionError` (caught by `ingest` -> `'unresolved'`). The POSIX Python reference is preserved untouched.
+- **Multi-process writer contention**: `PRAGMA busy_timeout` + bounded `BEGIN IMMEDIATE` busy-retry verified with 6 simultaneous OS processes concurrently ingesting distinct ranges into a shared SQLite catalog (`0` lost rows, `0` corruption, exact contiguous 1..6 replay).
+- **Archive replication & self-healing**: optional `replicaArchiveDirs` replicate immutable archive objects on publish, fail over transparently during `replay()` if the primary archive loses or corrupts an object, and heal damaged copies via `verifyAndHealReplicas()`.
+- **Safe orphan GC**: `collectOrphanArchives()` removes only unreferenced files while holding `BEGIN IMMEDIATE`, preserves active `.pending-*` temp files and all referenced/conflicting ranges.
+- **Encrypted backups (`QBK1`)**: `createEncryptedBackup` / `restoreEncryptedBackup` use HKDF-SHA256 + AES-256-GCM with canonical header AAD and an embedded authenticated `QRC1` checkpoint; wrong key, tampered ciphertext, or tampered header fail closed.
+- **Monotonic checkpoint transport**: `CheckpointTransportMonitor` rejects unauthenticated checkpoints, count rollbacks, same-count equivocations, and unauthorized overflow clearing.
 
-`ContractEvidenceStore` runs natively on Windows NTFS and POSIX using `linkSync` no-overwrite atomic publication and `fsyncSync` on the archive file descriptor before linking. On POSIX (`process.platform !== 'win32'`) it additionally calls `fsyncSync` on the parent directory (`dir_sync_mode: 'posix-dir-fsync'`); on Windows it records `dir_sync_mode: 'windows-file-fsync-only'` explicitly rather than claiming POSIX directory-fsync guarantees. (The local WSL2 Ubuntu-24.04 container ships Node v18.19.1 and OpenSSL 3.0.13, lacking `node:sqlite` and SLH-DSA, so live POSIX execution of `ContractEvidenceStore` and STATE-05 requires a POSIX host with Node >= 22 and OpenSSL >= 3.5.)
+## Isolated Bitcoin Core 31.1 regtest adapter qualification (Gate 2)
+
+[core/sim/contracts-adapters-regtest.ts](../core/sim/contracts-adapters-regtest.ts) runs an isolated offline Bitcoin Core `31.1` regtest (`networkactive=0`, wallet disabled, binary SHA-256 `f79eeb94e1379986df9f7be4c78c8fc8e18dc9be64a31cbaa8acad249d3db77a`), verifying exact mined transaction measurements and 6 consensus/mempool rejection controls ([contracts-06-regtest-adapters.json](verification/contracts-06-regtest-adapters.json)):
+
+| Adapter Fixture | Mined Transactions | Negative Mempool Control (`testmempoolaccept`) |
+|---|---|---|
+| Ordinary P2TR (`ordinary_p2tr`) | Funding + BIP322 `smp` enrollment + key-path spend | Wrong key spend -> `Invalid Schnorr signature` |
+| MuSig2 3-of-3 (`musig2_3of3`) | BIP327 aggregate P2TR funding + 3-of-3 key-path Schnorr spend | Single-party signature -> `Invalid Schnorr signature` |
+| Standard P2WSH DLC (`p2wsh_dlc_v0`) | 2-of-2 P2WSH funding + SLH-DSA oracle `UP` CET (`[0, 100,000]`) + locktime refund (`[40,000, 60,000]`) | 1-of-2 CET -> failed `CHECKMULTISIG`; early refund -> `non-final` |
+| Experimental Taproot DLC (`taproot_dlc_experimental`) | MuSig2 internal key + grafted Q-Proof `OP_RETURN` adjunct + script-path CET (`[100,000, 0]`) | Spending `OP_RETURN` adjunct leaf -> `OP_RETURN was encountered` |
+| Vault (`vault_allowlist_and_csv`) | Taproot vault funding + allowlisted withdrawal (`40,000` + `59,000` change) + 10-block CSV recovery | Early CSV recovery -> `non-BIP68-final` |
+
+## Generalized `k`-of-`n` v3 lifecycle, rollover, and channel snapshot v2 (Gate 4)
+
+- **`core/src/contracts/quorum-rollover.ts`**:
+  - `qproof-state-scope-v3` & `qproof-state-range-v3` (`QPROOF/STATE-RANGE/v3`): `1..16` distinct sorted SLH-DSA-SHA2-128f members, threshold `1 <= k <= n`, `n`-member conserving allocation vectors, explicit `assessQuorumSafety(n, k)` (`2k > n + f` uniqueness & `k <= n - f` liveness).
+  - `qproof-contract-rollover-v1`: transitions from a `final` terminal state on `(old_scope, old_outpoint)` to a `genesis` state on `(new_scope, new_outpoint, new_roster)`, requiring qualifying SLH quorums from BOTH the outgoing roster (`QPROOF/CONTRACT-ROLLOVER-OUT/v1`) and incoming roster (`QPROOF/CONTRACT-ROLLOVER-IN/v1`) and exact conservation `old_total + topup_sats === new_total + exit_sats + rollover_fee_sats`.
+- **`core/src/contracts/adapters/channel.ts`**:
+  - Preserves v1 balance-snapshot-only adapter (`htlc_count = 0`) and adds opt-in `qproof-channel-snapshot-v2` binding `commitment_txid`, `commitment_number`, `to_local_sats`, `to_remote_sats`, `fee_reserve`, and up to 32 ordered `pending_htlcs` (`offered`/`received`) to a verified lifecycle head while explicitly tagging `lightning_enforcement: 'off-chain-checkpoint-only'` and `settlement: 'not-evaluated'`.
 
 ## Formal verification (Lean 4.35)
 
-[docs/models/ContractLifecycle.lean](models/ContractLifecycle.lean) (Lean `4.35.0`, `Std` only, checked with `-DwarningAsError=true`) proves 22 theorems with zero `sorry` and only standard Lean foundations (`propext`, `Classical.choice`, `Quot.sound`), alongside the unchanged 15 theorems in [docs/models/TaprootStanding.lean](models/TaprootStanding.lean):
+[docs/models/ContractLifecycle.lean](models/ContractLifecycle.lean) (`Lean 4.35.0`, `Std` only, `-DwarningAsError=true`) proves **25 theorems** with zero `sorry` and standard Lean foundations only (`propext`, `Classical.choice`, `Quot.sound`), alongside the unchanged 15 theorems in [docs/models/TaprootStanding.lean](models/TaprootStanding.lean) (**40 theorems total**):
 
-1. **Scope binding**: `contextSeparation`, `scopeBindingRange`, `scopeBindingDirect`, `stateIdScopeBinding`.
-2. **Allocation conservation**: `allocationConservation`, `contiguousConservation`.
-3. **Contiguous approved histories**: `contiguousSeq`, `noExtensionAfterFinal`, `contiguousFromGenesisPositive`.
-4. **Equivalent batch segmentation**: `segmentationConflictInvariant`, `segmentationReplayInvariant`.
-5. **Conditional uniqueness & tight quorum obstruction (all `n, k, f`)**: `quorumHonestIntersection` (`2k > n + f`), `conditionalUniqueness` (under parameterized `QuorumAssumptions`), and converse `quorumObstruction` (`2k ≤ n + f`).
-6. **Retention of known conflicting commitments**: `conflictRetentionAppend`.
-7. **Rejection of history regression & unauthorized overflow reset**: `catalogCommitBinding`, `rejectTruncation`, `rejectHistoryRegression`, `rejectUnauthorizedOverflowReset`.
-8. **Membership evidence vs complete historical validity**: `membershipDoesNotImplyFullValidity` (constructive witness for any binding `StateHashModel`), `noSettlementGuarantee`, and non-vacuity witness `attainableLifecycle`.
+1. Scope binding: `contextSeparation`, `scopeBindingRange`, `scopeBindingDirect`, `stateIdScopeBinding`.
+2. Allocation conservation: `allocationConservation`, `contiguousConservation`.
+3. Contiguous approved histories: `contiguousSeq`, `noExtensionAfterFinal`, `contiguousFromGenesisPositive`.
+4. Equivalent batch segmentation: `segmentationConflictInvariant`, `segmentationReplayInvariant`.
+5. Conditional uniqueness & tight quorum obstruction (all `n, k, f`): `quorumHonestIntersection`, `conditionalUniqueness`, `quorumObstruction`.
+6. Retention of known conflicting commitments: `conflictRetentionAppend`.
+7. Rejection of history regression & unauthorized overflow reset: `catalogCommitBinding`, `rejectTruncation`, `rejectHistoryRegression`, `rejectUnauthorizedOverflowReset`.
+8. Membership evidence vs complete historical validity: `membershipDoesNotImplyFullValidity`, `noSettlementGuarantee`, `attainableLifecycle`.
+9. Successor-outpoint rollover: `rolloverValueConservation`, `nonTerminalCannotRollover`, `rolloverUniqueUnderQuorum`.
 
-Cryptographic assumptions (`StateHashModel`, `CatalogHashModel`, `QuorumAssumptions`) are explicit structure parameters, not global axioms. Proofs of these abstract mathematical models do **not** verify the TypeScript implementation, SQLite, OpenSSL, or `@noble/post-quantum`.
+Cryptographic assumptions (`StateHashModel`, `CatalogHashModel`, `QuorumAssumptions`, `RolloverOutAssumptions`) are explicit structure parameters, not global axioms. Proofs of these abstract models do **not** formally verify the TypeScript implementation, SQLite, OpenSSL, or `@noble/post-quantum`.
 
-## Canonical interoperability fixture bundle and replay
-
-[docs/verification/contracts-06-interop-fixtures.json](verification/contracts-06-interop-fixtures.json) contains public-only fixtures generated from ephemeral OpenSSL 3.5.7 SLH-DSA keys (immediately discarded; zero secret material included), cross-verified by both Python (`contract_range_archive.py`) and TypeScript (`core/test/contracts-interop.test.ts`).
-
-Replay from repository root (LF checkout, Node >= 22, Python 3.12+, OpenSSL 3.5+, Lean 4.35.0):
+## Replay
 
 ```sh
 set -eu
@@ -101,16 +119,15 @@ export QPROOF_TAPROOT_OPENSSL=1
 (cd core && npm test)
 (cd core && QPROOF_TEST_ALG=SLH-DSA-SHA2-128f npm test)
 (cd core && node --import tsx sim/contracts-06-storage.ts)
+BITCOIND=/path/to/bitcoind node --import tsx core/sim/contracts-adapters-regtest.ts
+python3 core/sim/contract_range_archive.py   # POSIX host with OpenSSL >= 3.5
 lean +leanprover/lean4:v4.35.0 -DwarningAsError=true docs/models/TaprootStanding.lean
 lean +leanprover/lean4:v4.35.0 -DwarningAsError=true docs/models/ContractLifecycle.lean
 sha256sum -c docs/verification/contracts-06-sha256.txt
 ```
 
-## Unresolved qualification gates
+## Remaining production-readiness boundaries
 
-1. **POSIX live qualification of `ContractEvidenceStore` and STATE-05**: test `ContractEvidenceStore` on a POSIX host with Node >= 22 (`dir_sync_mode: 'posix-dir-fsync'`) and re-run `core/sim/contract_range_archive.py` on a POSIX host with OpenSSL >= 3.5.
-2. **Native Bitcoin Core regtest transaction fixtures for adapters**: run isolated regtest experiments for actual P2WSH DLC funding/CET/refund transactions, experimental Taproot DLC funding, BIP322 simple P2TR spends, MuSig2 key-path spends, and vault withdrawal transactions (synthetic fixtures only; no mainnet funds).
-3. **Production storage & multi-writer qualification**: power-loss testing, concurrent writer locking, encrypted backups, archive replication/availability monitoring, orphan garbage collection, and authenticated external checkpoint transport remain outside this research stage.
-4. **Generalization beyond fixed two-party unanimous rosters**: `ContractScope` and `QRF2`/`QRI2`/`QRO2` currently pin a two-member unanimous SLH roster; multi-party `k`-of-`n` lifecycle rosters and dynamic key rotation / rollover across successor funding outpoints need separate versioned formats.
-5. **Lightning native protocol integration**: `adapters/channel.ts` is strictly limited to authenticated balance snapshots (`htlc_count = 0`); HTLC scripts, revocation secrets, breach remedies, and splices remain intentionally out of scope.
-6. **Independent third-party security review**: required before any opt-in module is exposed from `core/src/index.ts` or integrated into shipped wallets.
+1. **Hardware power-loss testing**: SQLite `PRAGMA synchronous=FULL`, file/dir `fsync`, and abrupt child-process `exit(17)` are verified, but real disk/filesystem power-cut fault injection (e.g., dm-flakey / crashmonkey) remains outside local user-space testing.
+2. **Native Lightning revocation/watchtower enforcement**: `qproof-channel-snapshot-v2` authenticates commitment-bound balances and pending HTLCs as off-chain checkpoints; BOLT revocation keys, breach penalty transactions, and interactive splicing remain outside Q-Proof.
+3. **Independent third-party security review**: required before exposing `core/src/contracts/` from `core/src/index.ts` or integrating into production wallets.

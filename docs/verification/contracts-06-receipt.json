@@ -1,63 +1,95 @@
 {
   "campaign": "QPROOF-CONTRACTS-06",
-  "status": "QUALIFICATION_PASS",
+  "status": "QUALIFICATION_PASS_GATES_1_TO_4",
   "repository": "https://github.com/patrickdugan/q-proof",
   "base_branch": "research/contract-lifecycle-01",
   "base_commit": "d9d0d326aa3bffc178aed8c4a0c6d5b57b83f264",
   "continuation_branch": "research/contract-evidence-06",
-  "environment": {
-    "os": "Windows x64",
-    "node": "v24.19.0",
-    "npm": "11.17.0",
-    "typescript": "7.0.2",
-    "tsx": "4.23.15",
-    "python": "3.12.10",
-    "openssl": "OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)",
-    "sqlite_python": "3.49.1",
-    "lean": "Lean (version 4.35.0)"
+  "draft_pr": "https://github.com/patrickdugan/q-proof/pull/14",
+  "environments": {
+    "windows_x64": {
+      "os": "Windows x64",
+      "node": "v24.19.0",
+      "npm": "11.17.0",
+      "typescript": "7.0.2",
+      "tsx": "4.23.15",
+      "python": "3.12.10",
+      "openssl": "OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)",
+      "sqlite_python": "3.49.1",
+      "bitcoind": "310100 (Bitcoin Core 31.1 win64, SHA-256 f79eeb94e1379986df9f7be4c78c8fc8e18dc9be64a31cbaa8acad249d3db77a)",
+      "lean": "Lean (version 4.35.0)"
+    },
+    "linux_posix_wsl2": {
+      "os": "Linux x86_64 6.18.58-microsoft-standard-WSL2 (Ubuntu 24.04)",
+      "node": "v24.19.0",
+      "python": "3.12.3",
+      "openssl": "OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)",
+      "sqlite_python": "3.45.1",
+      "dir_sync_mode": "posix-dir-fsync"
+    }
   },
   "core_typescript_tests": {
     "typecheck_exit_code": 0,
-    "default_alg_openssl_enabled": {
-      "passed": 82,
+    "windows_default_alg_openssl_enabled": {
+      "passed": 88,
       "failed": 0,
       "skipped": 0,
-      "duration_ms": 17358.79,
+      "duration_ms": 15710.01,
       "breakdown": {
         "existing_core_and_taproot": 67,
-        "new_contracts_range_and_standing": 5,
-        "new_contracts_archive_and_storage": 3,
-        "new_contracts_adapters": 6,
-        "new_contracts_interop_bundle": 1
+        "contracts_range_and_standing": 5,
+        "contracts_archive_and_storage": 3,
+        "contracts_storage_ops_multiwriter_backup_replica": 3,
+        "contracts_adapters": 6,
+        "contracts_quorum_rollover_and_snapshot_v2": 3,
+        "contracts_interop_bundle": 1
       }
     },
-    "slh_dsa_128f_variant_openssl_enabled": {
-      "passed": 82,
+    "windows_slh_dsa_128f_variant_openssl_enabled": {
+      "passed": 88,
       "failed": 0,
       "skipped": 0,
-      "duration_ms": 50373.50
+      "duration_ms": 66285.48
+    },
+    "linux_posix_contracts_openssl_3_5_5": {
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "duration_ms": 8010.88,
+      "dir_sync_mode": "posix-dir-fsync"
     }
   },
-  "baseline_python_and_node_reproductions": {
-    "state_01_lifecycle": { "status": "SYMBOLIC_REFERENCE_PASS", "checks": 462 },
-    "state_01_quorum": { "status": "FINITE_CHECK_PASS", "checks": 18084 },
-    "state_02_batch": { "status": "SIGNED_BATCH_REFERENCE_PASS", "checks": 71 },
-    "state_02_signature_profile": { "status": "SYNTHETIC_PROFILE_PASS", "checks": 60 },
-    "state_03_journal": { "status": "SIGNED_JOURNAL_REFERENCE_PASS", "checks": 139 },
-    "state_04_range": { "status": "RANGE_REFERENCE_PASS", "checks": 651 },
-    "state_05_archive_posix_ref": {
-      "status": "ENV_DISCREPANCY_WINDOWS_POSIX",
-      "registered_posix_checks": 67,
-      "note": "Unchanged POSIX reference fails on Win32 at os.open(dir, os.O_RDONLY) in sync_archive(); preserved intact."
-    },
-    "sibling_p2tr_musig_ref": { "status": "PUBLIC_REFERENCE_PASS", "checks": 39 },
-    "sibling_dlc_standing_ref": { "status": "REFERENCE_PASS", "checks": 410 }
+  "gate_1_posix_state05_and_archive": {
+    "status": "PASS",
+    "unchanged_state05_posix_checks": 67,
+    "posix_contracts_ts_tests": 21,
+    "posix_vs_windows_storage_byte_identical": true
+  },
+  "gate_2_bitcoin_core_31_1_regtest": {
+    "status": "REGTEST_ADAPTERS_PASS",
+    "fixtures_mined": 5,
+    "negative_mempool_controls_rejected": 6,
+    "receipt": "docs/verification/contracts-06-regtest-adapters.json"
+  },
+  "gate_3_operational_storage": {
+    "status": "PASS",
+    "concurrent_writer_processes": 6,
+    "replica_failover_and_heal": true,
+    "safe_orphan_gc": true,
+    "encrypted_backup_aead_qbk1": true,
+    "monotonic_checkpoint_transport": true
+  },
+  "gate_4_quorum_v3_rollover_and_channel_v2": {
+    "status": "PASS",
+    "threshold_v3_tested": "3-of-4 BFT (n=4, k=3, f=1) and safety bounds for (4,3), (3,2), (7,5)",
+    "rollover_v1_tested": "2-of-2 -> 3-of-4 dual-quorum successor-outpoint rollover with top-up, exit, and fee conservation",
+    "channel_snapshot_v2_tested": "commitment-bound HTLC-aware off-chain checkpoint"
   },
   "lean_formal_verification": {
     "flags": ["-DwarningAsError=true"],
     "taproot_standing_theorems": 15,
-    "contract_lifecycle_theorems": 22,
-    "total_theorems": 37,
+    "contract_lifecycle_theorems": 25,
+    "total_theorems": 40,
     "sorry_count": 0,
     "standard_axioms_only": true
   },
