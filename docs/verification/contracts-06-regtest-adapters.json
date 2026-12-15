@@ -1,6 +1,6 @@
 {
   "campaign": "QPROOF-CONTRACTS-06",
-  "gate": "gate-2-native-regtest-adapters",
+  "gate": "gate-2-and-gate-4-native-regtest-adapters",
   "bitcoind_version": 310100,
   "bitcoind_sha256": "f79eeb94e1379986df9f7be4c78c8fc8e18dc9be64a31cbaa8acad249d3db77a",
   "network_active": false,
@@ -123,6 +123,60 @@
         "weight": 548,
         "vsize": 137
       }
+    },
+    "threshold_3of4_rollover_to_2of3": {
+      "rollover_verdict": "rollover-authenticated",
+      "funding": {
+        "txid": "79d492823529e28b59e5345c2f7d8ad7c9dc2d3a5336a495b22f882f375254c4",
+        "stripped": 180,
+        "witness": 68,
+        "size": 248,
+        "weight": 788,
+        "vsize": 197
+      },
+      "rollover_tx": {
+        "txid": "4c9904b9b42090871ad9abcd36d1d3fb95e9855cb5383cd1646e9e82a7db5fb9",
+        "stripped": 178,
+        "witness": 438,
+        "size": 616,
+        "weight": 1150,
+        "vsize": 288
+      }
+    },
+    "channel_snapshot_v2_htlc": {
+      "snapshot_verdict": "commitment-snapshot-authenticated",
+      "funding": {
+        "txid": "1edce7138261fc5f0c79fdc70e3a11a1677bd36c143a1d5e60265e1bbc90ed5d",
+        "stripped": 137,
+        "witness": 68,
+        "size": 205,
+        "weight": 616,
+        "vsize": 154
+      },
+      "commitment_tx": {
+        "txid": "ed7feddde07cb6d807a4c582c9d32a03af665aad4c357bbe03c3f47a835008cc",
+        "stripped": 211,
+        "witness": 222,
+        "size": 433,
+        "weight": 1066,
+        "vsize": 267
+      },
+      "htlc_preimage_claim_tx": {
+        "txid": "93613f06c9c71a2fa24cf0de95ffd7378abd822df3a865a80c7f614d0aa73d5e",
+        "stripped": 82,
+        "witness": 237,
+        "size": 319,
+        "weight": 565,
+        "vsize": 142
+      },
+      "htlc_cltv_timeout_tx": {
+        "txid": "c7eb03410798f83ebd70c650f8aca5ebf281195451f2ff9f52618fb64f5c0442",
+        "stripped": 82,
+        "witness": 174,
+        "size": 256,
+        "weight": 502,
+        "vsize": 126
+      }
     }
   },
   "negative_mempool_controls": {
@@ -131,8 +185,11 @@
     "p2wsh_dlc_single_sig_cet": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
     "p2wsh_dlc_early_refund": "non-final",
     "taproot_dlc_op_return_adjunct": "mempool-script-verify-flag-failed (OP_RETURN was encountered)",
-    "vault_early_csv_recovery": "non-BIP68-final"
+    "vault_early_csv_recovery": "non-BIP68-final",
+    "rollover_2of4_insufficient_threshold": "mempool-script-verify-flag-failed (Script evaluated without error but finished with a false/empty top stack element)",
+    "htlc_wrong_preimage": "mempool-script-verify-flag-failed (Script failed an OP_EQUALVERIFY operation)",
+    "htlc_early_cltv_timeout": "non-final"
   },
-  "negative_controls_count": 6,
+  "negative_controls_count": 9,
   "status": "REGTEST_ADAPTERS_PASS"
 }

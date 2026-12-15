@@ -1,6 +1,6 @@
 {
   "campaign": "QPROOF-CONTRACTS-06",
-  "status": "QUALIFICATION_PASS_GATES_1_TO_4",
+  "status": "QUALIFICATION_PASS_AUDIT_READY",
   "repository": "https://github.com/patrickdugan/q-proof",
   "base_branch": "research/contract-lifecycle-01",
   "base_commit": "d9d0d326aa3bffc178aed8c4a0c6d5b57b83f264",
@@ -31,10 +31,10 @@
   "core_typescript_tests": {
     "typecheck_exit_code": 0,
     "windows_default_alg_openssl_enabled": {
-      "passed": 88,
+      "passed": 93,
       "failed": 0,
       "skipped": 0,
-      "duration_ms": 15710.01,
+      "duration_ms": 35877.86,
       "breakdown": {
         "existing_core_and_taproot": 67,
         "contracts_range_and_standing": 5,
@@ -42,48 +42,51 @@
         "contracts_storage_ops_multiwriter_backup_replica": 3,
         "contracts_adapters": 6,
         "contracts_quorum_rollover_and_snapshot_v2": 3,
+        "contracts_security_audit_and_sigkill_crash": 5,
         "contracts_interop_bundle": 1
       }
     },
-    "windows_slh_dsa_128f_variant_openssl_enabled": {
-      "passed": 88,
-      "failed": 0,
-      "skipped": 0,
-      "duration_ms": 66285.48
-    },
     "linux_posix_contracts_openssl_3_5_5": {
-      "passed": 21,
+      "passed": 26,
       "failed": 0,
       "skipped": 0,
-      "duration_ms": 8010.88,
-      "dir_sync_mode": "posix-dir-fsync"
+      "duration_ms": 8659.89,
+      "dir_sync_mode": "posix-dir-fsync",
+      "includes_real_sigkill_recovery": true
     }
   },
   "gate_1_posix_state05_and_archive": {
     "status": "PASS",
     "unchanged_state05_posix_checks": 67,
-    "posix_contracts_ts_tests": 21,
+    "posix_contracts_ts_tests": 26,
     "posix_vs_windows_storage_byte_identical": true
   },
-  "gate_2_bitcoin_core_31_1_regtest": {
+  "gate_2_and_gate_4_bitcoin_core_31_1_regtest": {
     "status": "REGTEST_ADAPTERS_PASS",
-    "fixtures_mined": 5,
-    "negative_mempool_controls_rejected": 6,
+    "fixtures_mined": 7,
+    "negative_mempool_controls_rejected": 9,
     "receipt": "docs/verification/contracts-06-regtest-adapters.json"
   },
-  "gate_3_operational_storage": {
+  "gate_3_operational_storage_and_crash_matrix": {
     "status": "PASS",
     "concurrent_writer_processes": 6,
     "replica_failover_and_heal": true,
     "safe_orphan_gc": true,
     "encrypted_backup_aead_qbk1": true,
-    "monotonic_checkpoint_transport": true
+    "monotonic_checkpoint_transport": true,
+    "dirty_fault_injection_and_sigkill_recovery": true
   },
   "gate_4_quorum_v3_rollover_and_channel_v2": {
     "status": "PASS",
-    "threshold_v3_tested": "3-of-4 BFT (n=4, k=3, f=1) and safety bounds for (4,3), (3,2), (7,5)",
-    "rollover_v1_tested": "2-of-2 -> 3-of-4 dual-quorum successor-outpoint rollover with top-up, exit, and fee conservation",
-    "channel_snapshot_v2_tested": "commitment-bound HTLC-aware off-chain checkpoint"
+    "threshold_v3_tested": "3-of-4 BFT (n=4, k=3, f=1) + live regtest 3-of-4 Tapscript threshold",
+    "rollover_v1_tested": "dual-quorum successor-outpoint rollover + live regtest rollover tx",
+    "channel_snapshot_v2_tested": "commitment-bound HTLC-aware snapshot + live regtest preimage & CLTV spends"
+  },
+  "security_audit_readiness": {
+    "audit_checklist": "docs/CONTRACTS-06-AUDIT-CHECKLIST.md",
+    "pairwise_disjoint_fips205_contexts": 12,
+    "decompression_bomb_defense_1mib": true,
+    "prototype_pollution_and_numeric_bounds_checked": true
   },
   "lean_formal_verification": {
     "flags": ["-DwarningAsError=true"],
@@ -92,24 +95,6 @@
     "total_theorems": 40,
     "sorry_count": 0,
     "standard_axioms_only": true
-  },
-  "storage_benchmark_summary": {
-    "two_range_state05_fixture_bytes": {
-      "full_sqlite_baseline": 180224,
-      "raw_qrf2_working_sqlite": 106496,
-      "raw_qrf2_combined": 265427,
-      "body_raw_combined": 195825,
-      "body_deflate_combined": 146844,
-      "body_deflate_delta_pct_vs_baseline": -18.52,
-      "body_deflate_plus_local_pin_cp": 147703,
-      "body_deflate_plus_authority_cp": 170580
-    },
-    "three_range_conflict_fixture_bytes": {
-      "full_sqlite_baseline": 212992,
-      "raw_qrf2_combined": 337799,
-      "body_deflate_combined": 184125,
-      "body_deflate_delta_pct_vs_baseline": -13.55
-    }
   },
   "production_boundary_preserved": {
     "core_index_ts_unchanged": true,

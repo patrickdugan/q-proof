@@ -35,10 +35,14 @@ import {
 import { makeSetupAgreement, type ContractPolicy } from '../src/taproot/consent';
 import {
   bip322SimpleDigest,
+  buildRolloverStatement,
+  channelSnapshotV2Digest,
   dlcApplicationDigest,
   dlcOutcomeMessage,
   DLC_ORACLE_OUTCOME_CONTEXT,
+  dualJson,
   enrolledMusig2InternalKey,
+  evaluateChannelSnapshotV2,
   evaluateDlcEntitlement,
   evaluateVaultWithdrawalIntent,
   inspectHistory,
@@ -47,17 +51,28 @@ import {
   musig2KeyAgg,
   P2TR_ENROLLMENT_CONTEXT,
   p2trClaimMessage,
+  rangeManifestV3,
+  ROLLOVER_IN_CONTEXT,
+  ROLLOVER_OUT_CONTEXT,
+  signQuorumVotesB64,
+  STATE_RANGE_V3_CONTEXT,
   stateCheckpoint,
   stateId,
+  stateIdV3,
   vaultPolicyDigest,
   vaultWithdrawalDigest,
+  verifyContractRollover,
+  verifyFullRangeV3,
   verifyMusig2ContractEnrollment,
   verifyOrdinaryP2trEnrollment,
+  type CommitmentChannelSnapshotV2,
   type ContractScope,
   type ContractState,
   type EnumeratedDlcTermsV1,
   type Musig2Agreement,
   type OrdinaryP2trEnrollmentClaim,
+  type ThresholdContractScopeV3,
+  type ThresholdContractStateV3,
   type VaultPolicyV1,
   type VaultWithdrawalIntentV1,
 } from '../src/contracts';
@@ -651,9 +666,289 @@ async function runCampaign() {
   await generate(csvBlocks - 1); // 1 block was already mined for vaultWithdrawTx
   const vaultRecMined = await broadcastAndMine(vaultRecTx);
 
+  // =========================================================================
+  // 6. k-of-n 3-of-4 Threshold Tapscript -> Dual-Quorum Rollover -> 2-of-3
+  // =========================================================================
+  const oldTapSks = [91n, 92n, 93n, 94n].map(scalar);
+  const oldTapX = oldTapSks.map(sk => schnorr.getPublicKey(sk));
+  const oldThresholdLeaf = concat(
+    Uint8Array.of(32), oldTapX[0], Uint8Array.of(0xac), // CHECKSIG
+    Uint8Array.of(32), oldTapX[1], Uint8Array.of(0xba), // CHECKSIGADD
+    Uint8Array.of(32), oldTapX[2], Uint8Array.of(0xba), // CHECKSIGADD
+    Uint8Array.of(32), oldTapX[3], Uint8Array.of(0xba), // CHECKSIGADD
+    Uint8Array.of(0x53, 0x9c), // OP_3 OP_NUMEQUAL
+  );
+  const oldInternal = schnorr.getPublicKey(scalar(95n));
+  const oldTapRoot = tapLeaf(oldThresholdLeaf);
+  const oldTapOut = taprootPublicOutput(oldInternal, oldTapRoot);
+  const oldControl = concat(Uint8Array.of(0xc0 | oldTapOut.parity), oldInternal);
+
+  const newTapSks = [96n, 97n, 98n].map(scalar);
+  const newTapX = newTapSks.map(sk => schnorr.getPublicKey(sk));
+  const newThresholdLeaf = concat(
+    Uint8Array.of(32), newTapX[0], Uint8Array.of(0xac),
+    Uint8Array.of(32), newTapX[1], Uint8Array.of(0xba),
+    Uint8Array.of(32), newTapX[2], Uint8Array.of(0xba),
+    Uint8Array.of(0x52, 0x9c), // OP_2 OP_NUMEQUAL
+  );
+  const newInternal = schnorr.getPublicKey(scalar(99n));
+  const newTapOut = taprootPublicOutput(newInternal, tapLeaf(newThresholdLeaf));
+
+  const topupPriv = tweakedPrivKey(100n);
+  const topupScript = concat(fromHex('5120'), schnorr.getPublicKey(topupPriv));
+  const rollFund = await fundFromCoinbase(nextCoin(), [
+    { script: oldTapOut.script, value: 200_000n }, // vout 0: 3-of-4 contract funding
+    { script: topupScript, value: 150_000n }, // vout 1: top-up funding input
+  ]);
+
+  const makeSlhRoster = (tags: number[]) =>
+    tags
+      .map(t => ({ seed: makeSeed(t), id: shadowIdentity(makeSeed(t)) }))
+      .sort((a, b) => (a.id.key_id < b.id.key_id ? -1 : 1));
+  const slhOld = makeSlhRoster([21, 22, 23, 24]);
+  const slhNew = makeSlhRoster([21, 25, 26]);
+
+  const rollOldScope: ThresholdContractScopeV3 = {
+    format: 'qproof-state-scope-v3',
+    network: REGTEST_GENESIS,
+    contract: toHex(sha256(utf8('regtest-rollover-old'))),
+    funding_txid: rollFund.tx.getId(),
+    vout: 0,
+    policy: dualHex(utf8('regtest-rollover-policy-old')),
+    total: 200_000,
+    roster: slhOld.map(x => x.id.key_id),
+    threshold: 3,
+  };
+  const rollOldGenesis: ThresholdContractStateV3 = {
+    seq: 0, prev: '', kind: 'genesis', application: '00'.repeat(64),
+    alloc: [50_000, 50_000, 50_000, 49_000], fee: 1000,
+  };
+  const rollOldFinal: ThresholdContractStateV3 = {
+    seq: 1, prev: stateIdV3(rollOldScope, rollOldGenesis), kind: 'final',
+    application: dualJson('regtest-roll', 'terminal-close'),
+    alloc: [60_000, 40_000, 50_000, 49_000], fee: 1000,
+  };
+  const rollManifestV3 = rangeManifestV3(rollOldScope, rollOldGenesis, [rollOldFinal]);
+  const rollV3Votes = signQuorumVotesB64(slhOld.map(x => x.seed), [0, 2, 3], rollManifestV3, STATE_RANGE_V3_CONTEXT);
+  assert.equal(verifyFullRangeV3(rollOldScope, rollOldGenesis, [rollOldFinal], rollManifestV3, slhOld.map(x => x.id.public_key), rollV3Votes), true);
+
+  // Build real Bitcoin rollover transaction: 200k (3-of-4) + 150k (top-up) -> 300k (new 2-of-3) + 48k (exit) + 2k fee
+  const exitDestScript = concat(fromHex('5120'), schnorr.getPublicKey(tweakedPrivKey(101n)));
+  const rollTx = new btc.Transaction();
+  rollTx.version = 2;
+  rollTx.addInput(fromHex(rollFund.tx.getId()).reverse(), 0);
+  rollTx.addInput(fromHex(rollFund.tx.getId()).reverse(), 1);
+  rollTx.addOutput(newTapOut.script, 300_000n); // successor funding output vout 0
+  rollTx.addOutput(exitDestScript, 48_000n); // exit output vout 1
+  const prevScriptsRoll = [oldTapOut.script, topupScript];
+  const prevValuesRoll = [200_000n, 150_000n];
+  const rollTapHash0 = rollTx.hashForWitnessV1(0, prevScriptsRoll, prevValuesRoll, 0, oldTapRoot);
+  const rollKeyHash1 = rollTx.hashForWitnessV1(1, prevScriptsRoll, prevValuesRoll, 0);
+  const sigTopup = schnorr.sign(rollKeyHash1, topupPriv, zero);
+
+  // Negative control: only 2-of-4 Tapscript signatures (members 0 and 2, empty for 1 and 3) MUST fail!
+  rollTx.setWitness(0, [
+    new Uint8Array(0),
+    schnorr.sign(rollTapHash0, oldTapSks[2], zero),
+    new Uint8Array(0),
+    schnorr.sign(rollTapHash0, oldTapSks[0], zero),
+    oldThresholdLeaf,
+    oldControl,
+  ]);
+  rollTx.setWitness(1, [sigTopup]);
+  negativeControls.rollover_2of4_insufficient_threshold = await expectMempoolReject(rollTx);
+
+  // Valid 3-of-4 Tapscript spend (members 0, 2, 3 sign; member 1 empty)
+  rollTx.setWitness(0, [
+    schnorr.sign(rollTapHash0, oldTapSks[3], zero),
+    schnorr.sign(rollTapHash0, oldTapSks[2], zero),
+    new Uint8Array(0),
+    schnorr.sign(rollTapHash0, oldTapSks[0], zero),
+    oldThresholdLeaf,
+    oldControl,
+  ]);
+  const rollTxMined = await broadcastAndMine(rollTx);
+
+  // Verify Q-Proof dual-quorum rollover statement bound to the exact real successor outpoint!
+  const rollNewScope: ThresholdContractScopeV3 = {
+    format: 'qproof-state-scope-v3',
+    network: REGTEST_GENESIS,
+    contract: toHex(sha256(utf8('regtest-rollover-new'))),
+    funding_txid: rollTx.getId(),
+    vout: 0,
+    policy: dualHex(utf8('regtest-rollover-policy-new')),
+    total: 300_000,
+    roster: slhNew.map(x => x.id.key_id),
+    threshold: 2,
+  };
+  const rollNewGenesis: ThresholdContractStateV3 = {
+    seq: 0, prev: '', kind: 'genesis', application: '11'.repeat(64),
+    alloc: [100_000, 100_000, 98_000], fee: 2000,
+  };
+  const rollStmt = buildRolloverStatement({
+    oldScope: rollOldScope,
+    oldFinalState: rollOldFinal,
+    newScope: rollNewScope,
+    newGenesisState: rollNewGenesis,
+    topupSats: 150_000,
+    exitSats: 48_000,
+    rolloverFeeSats: 2_000,
+  });
+  const rollVerdict = verifyContractRollover(
+    rollOldScope,
+    rollOldFinal,
+    slhOld.map(x => x.id.public_key),
+    rollNewScope,
+    rollNewGenesis,
+    slhNew.map(x => x.id.public_key),
+    {
+      statement: rollStmt,
+      outgoing_votes: signQuorumVotesB64(slhOld.map(x => x.seed), [0, 1, 3], rollStmt, ROLLOVER_OUT_CONTEXT),
+      incoming_votes: signQuorumVotesB64(slhNew.map(x => x.seed), [0, 2], rollStmt, ROLLOVER_IN_CONTEXT),
+    },
+  );
+  assert.equal(rollVerdict.status, 'rollover-authenticated');
+
+  // =========================================================================
+  // 7. Commitment-Bound HTLC-Bearing Channel Snapshot v2 on Regtest
+  // =========================================================================
+  const chSkA = scalar(111n), chSkB = scalar(112n);
+  const chPkA = getPublicKey(chSkA, true), chPkB = getPublicKey(chSkB, true);
+  const chFundWitness = concat(Uint8Array.of(0x52, 33), chPkA, Uint8Array.of(33), chPkB, Uint8Array.of(0x52, 0xae));
+  const chFundScript = concat(fromHex('0020'), sha256(chFundWitness));
+  const chTotal = 500_000n;
+  const chFund = await fundFromCoinbase(nextCoin(), [{ script: chFundScript, value: chTotal }]);
+
+  const curTipForHtlc = (await rpc('getblockcount')) as number;
+  const cltv1 = curTipForHtlc + 4;
+  const cltv2 = curTipForHtlc + 5;
+  const encodeScriptNum = (n: number): Uint8Array => Uint8Array.from(btc.script.number.encode(n));
+  const pushData = (d: Uint8Array): Uint8Array => concat(Uint8Array.of(d.length), d);
+
+  const preimage1 = utf8('regtest-htlc-preimage-0000000001');
+  const payHash1 = sha256(preimage1);
+  const preimage2 = utf8('regtest-htlc-preimage-0000000002');
+  const payHash2 = sha256(preimage2);
+
+  const chLocalSk = scalar(113n), chRemoteSk = scalar(114n);
+  const chLocalX = schnorr.getPublicKey(chLocalSk), chRemoteX = schnorr.getPublicKey(chRemoteSk);
+  const toLocalScript = concat(fromHex('5120'), schnorr.getPublicKey(tweakedPrivKey(115n)));
+  const toRemoteScript = concat(fromHex('0014'), btc.crypto.hash160(getPublicKey(scalar(116n), true)));
+
+  const makeHtlcOutput = (payHash: Uint8Array, claimX: Uint8Array, timeoutX: Uint8Array, cltv: number, intSk: bigint) => {
+    // Leaf 1: OP_SHA256 <32B hash> OP_EQUALVERIFY <32B claimX> OP_CHECKSIG
+    const hashLeaf = concat(Uint8Array.of(0xa8), pushData(payHash), Uint8Array.of(0x88), pushData(claimX), Uint8Array.of(0xac));
+    // Leaf 2: <cltv> OP_CHECKLOCKTIMEVERIFY OP_DROP <32B timeoutX> OP_CHECKSIG
+    const cltvBytes = encodeScriptNum(cltv);
+    const timeoutLeaf = concat(pushData(cltvBytes), Uint8Array.of(0xb1, 0x75), pushData(timeoutX), Uint8Array.of(0xac));
+    const hHash = tapLeaf(hashLeaf);
+    const hTimeout = tapLeaf(timeoutLeaf);
+    const root = tapBranch(hHash, hTimeout);
+    const internal = schnorr.getPublicKey(scalar(intSk));
+    const out = taprootPublicOutput(internal, root);
+    return {
+      script: out.script,
+      hashLeaf,
+      hHash,
+      hashControl: concat(Uint8Array.of(0xc0 | out.parity), internal, hTimeout),
+      timeoutLeaf,
+      hTimeout,
+      timeoutControl: concat(Uint8Array.of(0xc0 | out.parity), internal, hHash),
+    };
+  };
+
+  const htlc1 = makeHtlcOutput(payHash1, chRemoteX, chLocalX, cltv1, 117n); // offered -> claimed by remote via preimage
+  const htlc2 = makeHtlcOutput(payHash2, chLocalX, chRemoteX, cltv2, 118n); // received -> timed out by remote via CLTV
+
+  // Build real commitment tx: 200k to_local + 223k to_remote + 50k htlc1 + 25k htlc2 + 2k fee = 500k
+  const commitTx = new btc.Transaction();
+  commitTx.version = 2;
+  commitTx.addInput(fromHex(chFund.tx.getId()).reverse(), 0);
+  commitTx.addOutput(toLocalScript, 200_000n);
+  commitTx.addOutput(toRemoteScript, 223_000n);
+  commitTx.addOutput(htlc1.script, 50_000n);
+  commitTx.addOutput(htlc2.script, 25_000n);
+  const cHash = commitTx.hashForWitnessV0(0, chFundWitness, chTotal, btc.Transaction.SIGHASH_ALL);
+  commitTx.setWitness(0, [
+    new Uint8Array(0),
+    btc.script.signature.encode(Buffer.from(signCompact(cHash, chSkA)), btc.Transaction.SIGHASH_ALL),
+    btc.script.signature.encode(Buffer.from(signCompact(cHash, chSkB)), btc.Transaction.SIGHASH_ALL),
+    chFundWitness,
+  ]);
+  const commitTxid = commitTx.getId();
+
+  // Bind exact real commitment_txid & pending HTLCs into qproof-channel-snapshot-v2 and verify!
+  const chRoster = makeSlhRoster([31, 32]);
+  const chScope: ContractScope = {
+    network: REGTEST_GENESIS,
+    contract: toHex(sha256(utf8('regtest-channel-id'))),
+    funding_txid: chFund.tx.getId(),
+    vout: 0,
+    policy: dualHex(utf8('regtest-channel-policy')),
+    total: Number(chTotal),
+    roster: [chRoster[0].id.key_id, chRoster[1].id.key_id],
+  };
+  const chGenesis: ContractState = {
+    seq: 0, prev: '', kind: 'genesis', application: '00'.repeat(64),
+    alloc: [250_000, 248_000], fee: 2000,
+  };
+  const snapV2: CommitmentChannelSnapshotV2 = {
+    format: 'qproof-channel-snapshot-v2',
+    network: REGTEST_GENESIS,
+    channel_id: chScope.contract,
+    snapshot_seq: 1,
+    commitment_number: 7,
+    commitment_txid: commitTxid,
+    party_ids: ['10'.repeat(32), '20'.repeat(32)],
+    to_local_sats: 200_000,
+    to_remote_sats: 223_000,
+    fee_reserve: 2000,
+    pending_htlcs: [
+      { htlc_id: 1, direction: 'offered', payment_hash: toHex(payHash1), amount_sats: 50_000, cltv_expiry: cltv1 },
+      { htlc_id: 2, direction: 'received', payment_hash: toHex(payHash2), amount_sats: 25_000, cltv_expiry: cltv2 },
+    ],
+    terms_digest: dualHex(utf8('regtest-channel-terms')),
+  };
+  const chState1: ContractState = {
+    seq: 1, prev: stateId(chScope, chGenesis), kind: 'amend',
+    application: channelSnapshotV2Digest(snapV2),
+    alloc: [250_000, 248_000], fee: 2000,
+  };
+  const chLc = inspectHistory(chScope, chGenesis, [[chState1]], stateCheckpoint(chScope, chGenesis), stateCheckpoint(chScope, chGenesis));
+  const chVerdict = evaluateChannelSnapshotV2(chScope, snapV2, chLc, chState1);
+  assert.equal(chVerdict.status, 'commitment-snapshot-authenticated');
+
+  const commitMined = await broadcastAndMine(commitTx);
+
+  // Spend HTLC 1 via real preimage claim (negative control: wrong preimage rejected!)
+  const htlc1Claim = new btc.Transaction();
+  htlc1Claim.version = 2;
+  htlc1Claim.addInput(fromHex(commitTxid).reverse(), 2);
+  htlc1Claim.addOutput(toRemoteScript, 49_000n);
+  const h1Sighash = htlc1Claim.hashForWitnessV1(0, [htlc1.script], [50_000n], 0, htlc1.hHash);
+  const h1Sig = schnorr.sign(h1Sighash, chRemoteSk, zero);
+  htlc1Claim.setWitness(0, [h1Sig, utf8('wrong-preimage-00000000000000000'), htlc1.hashLeaf, htlc1.hashControl]);
+  negativeControls.htlc_wrong_preimage = await expectMempoolReject(htlc1Claim);
+  htlc1Claim.setWitness(0, [h1Sig, preimage1, htlc1.hashLeaf, htlc1.hashControl]);
+  const htlc1Mined = await broadcastAndMine(htlc1Claim);
+
+  // Spend HTLC 2 via CLTV timeout (negative control: early timeout rejected before cltv2!)
+  const htlc2Timeout = new btc.Transaction();
+  htlc2Timeout.version = 2;
+  htlc2Timeout.locktime = cltv2;
+  htlc2Timeout.addInput(fromHex(commitTxid).reverse(), 3, 0xfffffffe);
+  htlc2Timeout.addOutput(toRemoteScript, 24_000n);
+  const h2Sighash = htlc2Timeout.hashForWitnessV1(0, [htlc2.script], [25_000n], 0, htlc2.hTimeout);
+  htlc2Timeout.setWitness(0, [schnorr.sign(h2Sighash, chRemoteSk, zero), htlc2.timeoutLeaf, htlc2.timeoutControl]);
+  negativeControls.htlc_early_cltv_timeout = await expectMempoolReject(htlc2Timeout);
+
+  const curTipNow = (await rpc('getblockcount')) as number;
+  if (curTipNow < cltv2) await generate(cltv2 - curTipNow);
+  const htlc2Mined = await broadcastAndMine(htlc2Timeout);
+
   return {
     campaign: 'QPROOF-CONTRACTS-06',
-    gate: 'gate-2-native-regtest-adapters',
+    gate: 'gate-2-and-gate-4-native-regtest-adapters',
     bitcoind_version: net.version,
     bitcoind_sha256: binarySha256,
     network_active: net.networkactive,
@@ -692,6 +987,18 @@ async function runCampaign() {
         funding: vaultFund.metrics,
         withdrawal_tx: vaultWithdrawMined.metrics,
         csv_recovery_tx: vaultRecMined.metrics,
+      },
+      threshold_3of4_rollover_to_2of3: {
+        rollover_verdict: rollVerdict.status,
+        funding: rollFund.metrics,
+        rollover_tx: rollTxMined.metrics,
+      },
+      channel_snapshot_v2_htlc: {
+        snapshot_verdict: chVerdict.status,
+        funding: chFund.metrics,
+        commitment_tx: commitMined.metrics,
+        htlc_preimage_claim_tx: htlc1Mined.metrics,
+        htlc_cltv_timeout_tx: htlc2Mined.metrics,
       },
     },
     negative_mempool_controls: negativeControls,
