@@ -149,6 +149,10 @@ extension Engine {
         var anchor: Anchor? = nil
         /// Main network: every header above the engine's checkpoint, hex, in height order; the engine validates them.
         var headers: [String]? = nil
+        /// Main network, blocks before the checkpoint: runs of headers from each such block up to the next pinned
+        /// block (the engine's historyRange). The engine checks them against its pinned hashes (issue #2).
+        struct HistoryRun: Codable { let start: Int; let headers: [String] }
+        var history: [HistoryRun]? = nil
     }
 
     func seedWords(seedHex: String) throws -> [String] { try call("seedWords", ["seedHex": seedHex]) }

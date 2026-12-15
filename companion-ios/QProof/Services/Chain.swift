@@ -261,7 +261,22 @@ struct Chain {
             anchor = .init(tip: mainTip, roots: mainRoots)
         }
         let headers = network == .mainnet ? try await mainnetHeaders() : nil
-        return Engine.ChainData(network: network.rawValue, tip: tip, roots: roots, txs: txs, anchor: anchor, headers: headers)
+        let history = network == .mainnet ? try await historyRuns(heights: Set(txs.values.compactMap { $0.inclusion?.height })) : nil
+        return Engine.ChainData(network: network.rawValue, tip: tip, roots: roots, txs: txs, anchor: anchor, headers: headers, history: history)
+    }
+
+    private struct HistoryRange: Decodable { struct R: Decodable { let start: Int; let count: Int }; let range: R? }
+    /// Main network: for each block before the engine's checkpoint, the headers from it up to the next pinned block,
+    /// which the engine checks against its pinned hashes (issue #2). Blocks at or above the checkpoint need none.
+    private func historyRuns(heights: Set<Int>) async throws -> [Engine.ChainData.HistoryRun]? {
+        let engine = Engine.shared
+        var runs: [Engine.ChainData.HistoryRun] = []
+        for h in heights.sorted() {
+            guard let r = try await engine.call("historyRange", ["height": h], as: HistoryRange.self).range else { continue }
+            let got = try await fetchHeaders(from: r.start, upTo: r.start + r.count - 1, engine: engine)
+            runs.append(.init(start: r.start, headers: got))
+        }
+        return runs.isEmpty ? nil : runs
     }
 
     /// True if any coin at this address was ever spent: its public key is then already public, and a

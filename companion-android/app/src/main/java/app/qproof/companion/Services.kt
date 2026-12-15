@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
@@ -397,7 +398,25 @@ class Chain(
             anchor = ChainData.Anchor(mainTip, heights.toSet().filter { it <= mainTip }.associate { it.toString() to main.merkleRoot(it) })
         }
         val headers = if (network == BitcoinNetwork.mainnet && engine != null) mainnetHeaders() else null
-        return ChainData(network.name, tip, roots, txs, anchor, headers)
+        val history = if (network == BitcoinNetwork.mainnet && engine != null) historyRuns(txs.values.mapNotNull { it.inclusion?.height }.toSet()) else null
+        return ChainData(network.name, tip, roots, txs, anchor, headers, history)
+    }
+
+    /**
+     * Main network: for each block before the engine's checkpoint, the headers from it up to the next pinned block,
+     * which the engine checks against its pinned hashes (issue #2). Blocks at or above the checkpoint need none.
+     */
+    private suspend fun historyRuns(heights: Set<Int>): List<ChainData.HistoryRun>? {
+        val engine = engine ?: return null
+        val runs = mutableListOf<ChainData.HistoryRun>()
+        for (h in heights.sorted()) {
+            val r = engine.call("historyRange", JsonObject(mapOf("height" to JsonPrimitive(h)))).jsonObject["range"]
+            if (r == null || r is JsonNull) continue
+            val start = r.jsonObject["start"]!!.jsonPrimitive.int
+            val count = r.jsonObject["count"]!!.jsonPrimitive.int
+            runs += ChainData.HistoryRun(start, fetchHeaders(start, start + count - 1, engine))
+        }
+        return runs.ifEmpty { null }
     }
 }
 

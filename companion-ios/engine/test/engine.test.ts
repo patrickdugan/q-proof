@@ -268,6 +268,10 @@ test('mainnet headers: checkpoint, rebuilt from block data, junk refused', () =>
     merkle_root: Buffer.from(h.subarray(36, 68)).reverse().toString('hex'), timestamp: h.readUInt32LE(68), bits: h.readUInt32LE(72), nonce: h.readUInt32LE(76) };
   assert.deepEqual(call('headersFromBlocks', { blocks: [block] }), [cp]);
   assert.deepEqual(call('mainnetCheckpoint', {}), { height: 977_760 });
+  // Blocks before the checkpoint (issue #2): the run of headers to fetch reaches the next pinned block.
+  assert.deepEqual(call('historyRange', { height: 975_743 }), { range: { start: 975_743, count: 2 } });
+  assert.deepEqual(call('historyRange', { height: 10 }), { range: { start: 10, count: 2007 } });
+  assert.deepEqual(call('historyRange', { height: 977_760 }), { range: null });
   assert.deepEqual(call('validateHeaders', { headers: [] }), { tip: 977_760 });
   assert.match(fails('validateHeaders', { headers: [cp] }), /does not link/);
   // An invalid offer never replaces the held chain; equal work keeps what is held.

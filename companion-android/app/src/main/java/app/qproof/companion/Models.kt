@@ -83,7 +83,13 @@ data class Signed(val signed: JsonObject, val digest: String)
     val anchor: Anchor? = null,
     /** Main network: every header above the engine's checkpoint, hex, in height order; the engine validates them. */
     val headers: List<String>? = null,
+    /**
+     * Main network, blocks before the checkpoint: runs of headers from each such block up to the next pinned block
+     * (the engine's historyRange). The engine checks them against its pinned hashes (issue #2).
+     */
+    val history: List<HistoryRun>? = null,
 ) {
+    @Serializable data class HistoryRun(val start: Int, val headers: List<String>)
     @Serializable data class Anchor(val tip: Int, val roots: Map<String, String>)
     @Serializable data class Tx(val hex: String, val inclusion: Inclusion? = null)
     @Serializable data class Inclusion(val height: Int, val pos: Int, val branch: List<String>)
